@@ -39,3 +39,9 @@ section{background:#fff;border-radius:16px;padding:16px;margin:0 0 16px}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--midori);font-weight:bold}
 #delroom{margin-top:32px}
 section .gyo{flex-wrap:wrap}section .gyo button{flex:1}
+.botans{display:flex;gap:8px;flex-shrink:0}.botans button{padding:8px 12px;font-size:.85rem}
+.m.w button{display:block;margin-left:auto}
+.tejun{padding-left:1.4em}.tejun li{margin:12px 0}.tejun strong{display:block;font-size:2rem;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+@media(max-width:480px){header{flex-wrap:wrap}}
+.botans{flex-wrap:wrap}section .gyo h2{flex:1;margin:0;align-self:center}
+@media(max-width:480px){.botans{flex-shrink:1}.botans button{padding:8px 10px}}

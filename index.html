@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src https://renraku.nakama-no-shima.workers.dev http://127.0.0.1:8798;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src https://renraku.nakama-no-shima.workers.dev http://127.0.0.1:8798;img-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <title>連絡板</title>
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="連絡板">
 </head>
 <body>
 <main id="annai" class="hako" hidden><h1 id="annai-dai">連絡板</h1><p id="annai-bun" role="status"></p><button id="annai-b" type="button">もういちど</button></main>
@@ -21,8 +25,24 @@
 <button>入る</button>
 </form>
 </main>
+<main id="bango" class="hako" hidden>
+<h1>連絡板</h1>
+<p>Safariの画面に出ている、8けたの番号を入れてね。</p>
+<form id="bango-f"><label>番号<input id="bg" inputmode="numeric" autocomplete="off" maxlength="9" required></label><p id="bango-e" class="e" role="alert"></p><button>入る</button></form>
+</main>
+<main id="uchi" class="hako" hidden>
+<h1>ホーム画面に追加</h1>
+<ol class="tejun">
+<li>共有ボタン（四角から上向きの矢印）を押して、「ホーム画面に追加」をえらぶ</li>
+<li>ホーム画面にできた「連絡板」を開く</li>
+<li>この番号を入れる<strong id="uchi-h"></strong></li>
+<li>右上の「お知らせ」を押して「許可」をえらぶ</li>
+</ol>
+<p>番号は10分で使えなくなります。アイコンのほうで入ると、この画面からは出ます。</p>
+<button id="uchi-b" class="usui" type="button">もどる</button>
+</main>
 <div id="ban" hidden>
-<header><h1 id="ban-na"></h1><button id="deru" class="usui" type="button">出る</button></header>
+<header><h1 id="ban-na"></h1><span class="botans"><button id="home" class="usui" type="button" hidden>ホーム画面に追加</button><button id="namae" class="usui" type="button">名前</button><button id="osh" class="usui" type="button" hidden></button><button id="deru" class="usui" type="button">出る</button></span></header>
 <p id="tsunagi" class="tsunagi" role="status" hidden></p>
 <ol id="ms" aria-live="polite"></ol>
 <form id="kaku">
