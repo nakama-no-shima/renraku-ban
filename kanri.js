@@ -31,7 +31,7 @@ $('jikan-b').onclick=async()=>{const z=$('zutto').checked,a=z?0:+$('ake').value,
  e.textContent=r.s===200?'決めました。'+(a===0&&o===24?'1日中':ji(a)+'から'+ji(o)+'まで')+'使えます。':'決められませんでした。'};
 $('komdake').onchange=kakikomi;
 $('make').onsubmit=async e=>{e.preventDefault();const b=$('make').querySelector('button');b.disabled=true;const r=await q('k.make',{name:$('mname').value,pass:$('mpass').value});b.disabled=false;if(r.s===200){$('make').reset();await ichiran();await hiraku(r.room)}};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='コピーしました'}catch{$('link').select();$('copy').textContent='上のリンクを長押しでコピー'}setTimeout(()=>{$('copy').textContent='リンクをコピー'},2500)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='コピーしました'}catch{$('link').focus();$('link').select();let ok=false;try{ok=document.execCommand('copy')}catch{}$('copy').textContent=ok?'コピーしました':'色の付いたリンクをコピーしてね'}setTimeout(()=>{$('copy').textContent='リンクをコピー'},2500)};
 $('rename').onclick=async()=>{const name=prompt('部屋の新しい名前（20文字まで）',mieru.name);if(name===null)return;const r=await q('k.name',{room,name});if(r.s===400)$('kan-e').textContent='部屋の名前は、1文字から20文字までです。顔文字は、見た目より文字数が多いことがあります。';if(r.s===200){await hiraku(room);await ichiran()}};
 $('relink').onclick=async()=>{if(!confirm('招待リンクを作り直しますか？\n\n前のリンクは使えなくなります。もう入っている人は、そのまま使えます。'))return;const r=await q('k.link',{room});if(r.s===200)await hiraku(room)};
 $('delroom').onclick=async()=>{if(!confirm('「'+mieru.name+'」を消しますか？\n\n書き込みも全部消えて、元に戻せません。'))return;const r=await q('k.delroom',{room});if(r.s===200){$('heya').hidden=true;room='';await ichiran()}};
