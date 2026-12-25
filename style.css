@@ -45,3 +45,6 @@ section .gyo{flex-wrap:wrap}section .gyo button{flex:1}
 @media(max-width:480px){header{flex-wrap:wrap}}
 .botans{flex-wrap:wrap}section .gyo h2{flex:1;margin:0;align-self:center}
 @media(max-width:480px){.botans{flex-shrink:1}.botans button{padding:8px 10px}}
+#erabi{display:flex;align-items:center;gap:8px;max-width:100%;padding:4px 0;background:none;color:inherit;font-size:1.4rem}#ban-na{overflow:hidden;text-overflow:ellipsis}header h1{min-width:0}
+.kazu-maru{min-width:1.7em;padding:0 .45em;border-radius:1em;background:var(--aka);color:#fff;font-size:.9rem;line-height:1.7em;text-align:center}
+#heya-l{list-style:none;margin:16px 0 28px;padding:0}#heya-l button{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;white-space:normal;text-align:left;overflow-wrap:anywhere}.ima{font-size:.85rem;font-weight:normal;flex-shrink:0}
