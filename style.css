@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ji:#23413a;--usu:#5b736c;--ji2:#fff;--midori:#1f7a62;--sen:#c9ddd6;--haikei:#eef7f4;--aka:#a8322a}
+body{margin:0;background:var(--haikei);color:var(--ji);font:17px/1.6 "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.2rem;margin:0 0 8px}h3{font-size:1rem;margin:24px 0 8px}
+button{font:inherit;font-weight:bold;min-height:44px;padding:8px 20px;border:0;border-radius:12px;background:var(--midori);color:var(--ji2);touch-action:manipulation;white-space:nowrap}
+button:disabled{opacity:.5}
+button.usui{background:#fff;color:var(--midori);border:1px solid var(--sen)}
+button.kesu{background:#fff;color:var(--aka);border:1px solid var(--aka)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e3a21a;outline-offset:2px}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--sen);border-radius:12px;background:#fff;color:inherit}
+label{display:block;margin:16px 0}
+.e{color:var(--aka);font-weight:bold;margin:0}.e:empty{display:none}
+.hako{max-width:420px;margin:0 auto;padding:12vh 20px 40px}
+.hako button{width:100%;margin-top:16px}
+.chui{background:#fff6dc;border-radius:12px;padding:12px 16px;font-weight:bold}
+#ban{height:100vh;height:100dvh;max-width:760px;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px}
+header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsunagi{margin:0;padding:6px 16px;background:#fff6dc;text-align:center}
+#ms{flex:1;overflow-y:auto;list-style:none;margin:0;padding:8px 16px;overscroll-behavior:contain}
+.hi{text-align:center;color:var(--usu);font-size:.85rem;margin:16px 0 8px}
+.kara{text-align:center;color:var(--usu);margin-top:20vh}
+.m{margin:0 0 12px;max-width:85%;width:fit-content}
+.m .u{font-size:.85rem;color:var(--usu)}
+.m .b{background:#fff;border-radius:4px 16px 16px;padding:8px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.w{margin-left:auto}.m.w .u{text-align:right}.m.w .b{background:#cdeadf;border-radius:16px 4px 16px 16px}
+.m button{min-height:44px;padding:4px 12px;font-size:.85rem;font-weight:normal;background:none;color:var(--usu);text-decoration:underline}
+#kaku{padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--sen)}
+.gyo{display:flex;gap:8px;align-items:stretch}#t{resize:none;flex:1;min-width:0}
+.kazu{margin:2px 0 0;font-size:.85rem;color:var(--usu)}.kazu.over{color:var(--aka);font-weight:bold}
+.hiroi{max-width:820px;margin:0 auto;padding:8px 16px 60px}.hiroi header{padding:10px 0}
+section{background:#fff;border-radius:16px;padding:16px;margin:0 0 16px}
+.narabi,#kms{list-style:none;margin:0;padding:0}
+.narabi li,#kms li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--sen)}
+#kms .b{white-space:pre-wrap;overflow-wrap:anywhere}#kms .u{font-size:.85rem;color:var(--usu)}#kms li>div{min-width:0}
+.kom{color:var(--aka);font-weight:bold}
+.yoko{display:flex;align-items:center;gap:8px;min-height:44px;margin:0}.yoko input{width:22px;height:22px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--midori);font-weight:bold}
+#delroom{margin-top:32px}
+section .gyo{flex-wrap:wrap}section .gyo button{flex:1}

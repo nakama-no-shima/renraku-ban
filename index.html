@@ -4,20 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>連絡板のお試しページ</title>
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef7f4;color:#23413a;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;text-align:center}
-main{padding:24px}
-h1{font-size:2.4rem;margin:0 0 16px}
-p{font-size:1.1rem;line-height:1.8;margin:0}
-</style>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src https://renraku.nakama-no-shima.workers.dev http://127.0.0.1:8798;base-uri 'none';form-action 'none'">
+<title>連絡板</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<h1>開けました</h1>
-<p id="kekka" role="status" style="font-size:1.4rem;font-weight:bold;margin-bottom:16px">② 預ける場所を確かめています…</p>
-<p>ここは「連絡板」のお試しページです。<br>この端末で開けるかを確かめています。<br>まだメッセージは送れません。</p>
+<main id="annai" class="hako" hidden><h1 id="annai-dai">連絡板</h1><p id="annai-bun" role="status"></p><button id="annai-b" type="button">もういちど</button></main>
+<main id="hairu" class="hako" hidden>
+<h1 id="heya-na"></h1>
+<p class="chui">大人も読めます。<br>本名、住所、学校名は書かないでね。</p>
+<form id="hairu-f">
+<label>合言葉<input id="p" autocomplete="off" autocapitalize="off" maxlength="40" required></label>
+<label>ニックネーム（10文字まで）<input id="n" autocomplete="off" maxlength="20" required></label>
+<p id="hairu-e" class="e" role="alert"></p>
+<button>入る</button>
+</form>
 </main>
-<script src="tameshi.js"></script>
+<div id="ban" hidden>
+<header><h1 id="ban-na"></h1><button id="deru" class="usui" type="button">出る</button></header>
+<p id="tsunagi" class="tsunagi" role="status" hidden></p>
+<ol id="ms" aria-live="polite"></ol>
+<form id="kaku">
+<p id="kaku-e" class="e" role="alert"></p>
+<div class="gyo"><textarea id="t" rows="2" aria-label="メッセージ" placeholder="メッセージ"></textarea><button id="okuru">送る</button></div>
+<p class="kazu"><span id="kazu">0</span> / 200</p>
+</form>
+</div>
+<script src="ban.js"></script>
 </body>
 </html>
