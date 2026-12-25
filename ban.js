@@ -32,6 +32,8 @@ async function hokaMiru(){
 }
 async function hajime(){
  clearTimeout(tokei);const kai=++ban;rev=0;yasumi=false;let i=shoutai();
+ // アンドロイドは、同じ住所の別のアプリとぶつかってアイコンから開けないことがある。はじめて入る人は、預かり所のほうの住所に移す
+ if(i&&!hs.length&&!APURI&&/Android/.test(navigator.userAgent)&&new URL(API).origin!==location.origin)return location.replace(API+'#i='+i);
  if(i&&hs.length){
   const k=hs.find(h=>h.i===i);
   if(k){erabu(k);kesuHash();i=''}
