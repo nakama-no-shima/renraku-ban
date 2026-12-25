@@ -8,7 +8,7 @@ addEventListener('install',()=>skipWaiting());
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('push',e=>e.waitUntil((async()=>{
  const mieru=(await mado()).some(w=>w.visibilityState==='visible'),n=mieru?0:await yomu()+1;await kaku(n);
- await registration.showNotification('連絡板',{body:n>1?`新しいメッセージが${n}件あります`:'新しいメッセージがあります',tag:'renraku',icon:'icon-192.png'});
+ await registration.showNotification('連絡板',{body:n>1?`新しいメッセージが${n}件あります`:'新しいメッセージがあります',tag:'renraku',icon:'icon-192.png?v=2'});
  if(mieru)await tojiru()})()));
 addEventListener('message',e=>{if(e.data==='mita')e.waitUntil(kaku(0).then(tojiru))});
 addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(mado().then(w=>w[0]?w[0].focus():clients.openWindow('./')))});
