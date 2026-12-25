@@ -11,7 +11,7 @@ $('kagi-f').onsubmit=async e=>{e.preventDefault();key=$('key').value;const r=awa
  if(r.s!==200){$('kagi-e').textContent=r.s===401?'鍵がちがいます。':$('kan-e').textContent;key='';return}
  $('key').value='';$('kagi-e').textContent='';$('kagi').hidden=true;$('kan').hidden=false;heyas(r.rooms)};
 $('toji').onclick=()=>location.reload();
-function heyas(rs){$('tsukuru').open=!rs.length;$('heyas').replaceChildren(...rs.map(r=>{const li=el('li'),d=el('div','',r.name+'（'+r.nin+'人）');if(r.kom)d.append(el('div','kom','こまった '+r.kom+'件'));li.append(d,botan('見る','usui',()=>hiraku(r.id)));return li}))}
+function heyas(rs){$('tsukuru').open=!rs.length;$('heyas').replaceChildren(...rs.map(r=>{const li=el('li'),d=el('div','',r.name+'（'+r.nin+'人）');if(r.kom)d.append(el('div','kom','こまった '+r.kom+'件'));li.append(d,botan('見る','usui',async()=>{await hiraku(r.id);if(room===r.id)$('heya').scrollIntoView({behavior:'smooth',block:'start'})}));return li}))}
 const ichiran=async()=>{const r=await q('k.rooms');if(r.s===200)heyas(r.rooms)};
 async function hiraku(id){const r=await q('k.view',{room:id});if(r.s!==200)return;room=id;mieru=r;$('heya').hidden=false;$('hn').textContent=r.name;$('sha').checked=r.sha;$('link').value=new URL('./#i='+r.inv,location.href).href;
  $('hito').replaceChildren(...(r.members.length?r.members.map(m=>{const li=el('li');li.append(el('div','',m.nick),botan('参加を止める','usui',async()=>{if(!confirm(m.nick+' の参加を止めますか？\n\n入り直せないように、招待リンクも新しくなります。前のリンクは使えなくなります。'))return;const x=await q('k.stop',{room,id:m.id});if(x.s===200){await hiraku(room);await ichiran()}}));return li}):[el('li','','まだだれもいません')]));kakikomi()}
@@ -22,6 +22,6 @@ $('sha').onchange=async()=>{const on=$('sha').checked;$('sha').disabled=true;con
 $('komdake').onchange=kakikomi;
 $('make').onsubmit=async e=>{e.preventDefault();const b=$('make').querySelector('button');b.disabled=true;const r=await q('k.make',{name:$('mname').value,pass:$('mpass').value});b.disabled=false;if(r.s===200){$('make').reset();await ichiran();await hiraku(r.room)}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='コピーしました'}catch{$('link').select();$('copy').textContent='上のリンクを長押しでコピー'}setTimeout(()=>{$('copy').textContent='リンクをコピー'},2500)};
-$('rename').onclick=async()=>{const name=prompt('部屋の新しい名前（20文字まで）',mieru.name);if(name===null)return;const r=await q('k.name',{room,name});if(r.s===200){await hiraku(room);await ichiran()}};
+$('rename').onclick=async()=>{const name=prompt('部屋の新しい名前（20文字まで）',mieru.name);if(name===null)return;const r=await q('k.name',{room,name});if(r.s===400)$('kan-e').textContent='部屋の名前は、1文字から20文字までです。顔文字は、見た目より文字数が多いことがあります。';if(r.s===200){await hiraku(room);await ichiran()}};
 $('relink').onclick=async()=>{if(!confirm('招待リンクを作り直しますか？\n\n前のリンクは使えなくなります。もう入っている人は、そのまま使えます。'))return;const r=await q('k.link',{room});if(r.s===200)await hiraku(room)};
 $('delroom').onclick=async()=>{if(!confirm('「'+mieru.name+'」を消しますか？\n\n書き込みも全部消えて、元に戻せません。'))return;const r=await q('k.delroom',{room});if(r.s===200){$('heya').hidden=true;room='';await ichiran()}};

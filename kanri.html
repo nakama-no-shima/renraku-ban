@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src https://renraku.nakama-no-shima.workers.dev http://127.0.0.1:8798;img-src 'self' data: blob:;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src https://renraku.nakama-no-shima.workers.dev http://127.0.0.1:8798;font-src 'self';img-src 'self' data: blob:;base-uri 'none';form-action 'none'">
 <title>連絡板の管理</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main id="kagi" class="hako"><h1>連絡板の管理</h1><form id="kagi-f"><label>管理の鍵<input id="key" type="password" autocomplete="current-password" required></label><p id="kagi-e" class="e" role="alert"></p><button>開く</button></form></main>
@@ -18,14 +18,14 @@
 <details id="tsukuru"><summary>新しい部屋を作る</summary><form id="make"><label>部屋の名前（20文字まで）<input id="mname" maxlength="20" required></label><label>合言葉（4文字以上）<input id="mpass" minlength="4" maxlength="40" autocomplete="off" required></label><button>作る</button></form></details></section>
 <section id="heya" hidden>
 <div class="gyo"><h2 id="hn"></h2><button id="rename" class="usui" type="button">名前を変える</button></div>
+<label class="yoko sha"><input id="sha" type="checkbox">写真を送れるようにする</label>
 <label>招待リンク<input id="link" readonly></label>
 <div class="gyo"><button id="copy" type="button">リンクをコピー</button><button id="relink" class="usui" type="button">リンクを作り直す</button></div>
-<label class="yoko"><input id="sha" type="checkbox">写真を送れるようにする</label>
 <h3>入っている人</h3><ul id="hito" class="narabi"></ul>
 <h3>書き込み</h3><label class="yoko"><input id="komdake" type="checkbox">「こまった」だけ見る</label><ol id="kms"></ol>
 <button id="delroom" class="kesu" type="button">この部屋を消す</button>
 </section>
 </main>
-<script src="kanri.js?v=6"></script>
+<script src="kanri.js?v=7"></script>
 </body>
 </html>

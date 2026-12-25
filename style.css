@@ -1,8 +1,9 @@
 /* レトロポップ：クリームの方眼、濃い枠線、ずれた影 */
+@font-face{font-family:Kaomoji;src:url(kao.woff) format("woff");font-weight:100 900;unicode-range:U+B7,U+32B,U+352,U+2022,U+232F,U+A4B0-A4B1}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--ji:#333;--usu:#665f57;--sen:#333;--kami:#fffdf0;--masu:#f3ecd2;--pink:#ffc9d6;--koi:#ff9db3;--mint:#c8f0dc;--ki:#ffe38a;--mizu:#a9e4f8;--aka:#c81e42;--kage:#f7b6c5}
-body{margin:0;background-color:var(--kami);background-image:linear-gradient(var(--masu) 1px,transparent 1px),linear-gradient(90deg,var(--masu) 1px,transparent 1px);background-size:24px 24px;color:var(--ji);font:17px/1.6 "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--kami);background-image:linear-gradient(var(--masu) 1px,transparent 1px),linear-gradient(90deg,var(--masu) 1px,transparent 1px);background-size:24px 24px;color:var(--ji);font:17px/1.6 Kaomoji,"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
 h1{font-size:1.4rem;margin:0}h2{font-size:1.2rem;margin:0 0 8px}h3{font-size:1rem;margin:24px 0 8px}
 button{font:inherit;font-weight:bold;min-height:44px;padding:8px 20px;border:2px solid var(--sen);border-radius:12px;background:var(--koi);color:var(--ji);box-shadow:3px 3px 0 var(--sen);touch-action:manipulation;white-space:nowrap}
 button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sen)}
@@ -83,3 +84,4 @@ dialog img{display:block;max-width:100%;margin:0 auto 16px;border:2px solid var(
 dialog .gyo{margin-top:16px}dialog button{flex:1}#miru-d{width:min(94vw,900px)}#miru-t{display:block;width:100%}
 .kpic{display:block;max-width:100%;max-height:60vh;margin:8px 0;border:2px solid var(--sen);border-radius:12px}
 section .gyo+.yoko{margin-top:16px}
+.yoko.sha{padding:6px 12px;background:var(--mizu);border:2px solid var(--sen);border-radius:12px;font-weight:bold}
