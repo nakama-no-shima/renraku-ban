@@ -37,7 +37,12 @@ async function hajime(){
    annai('連絡板','開いています…');
    for(const h of hs.filter(h=>!h.name)){const r=await q({op:'read',tok:h.tok,rev:0});if(r.name)h.name=r.name}
    const r=await q({op:'info',i});if(kai!==ban)return;
-   const onaji=r.s===200&&hs.find(h=>!h.i&&h.name===r.name);
+   let onaji=null;
+   // 同じ名前の部屋でも、もう出されているなら忘れて、入る画面を出す
+   if(r.s===200)for(const h of hs.filter(h=>!h.i&&h.name===r.name)){
+    const x=await q({op:'read',tok:h.tok,rev:0});if(kai!==ban)return;
+    if(x.s===401){hs=hs.filter(y=>y!==h);tok=hs[0]?.tok;nokosu()}else{onaji=h;break}
+   }
    if(onaji){onaji.i=i;erabu(onaji);kesuHash();i=''}
    else if(r.s===404){kesuHash();return annai('このリンクは使えません','新しい招待リンクを、部屋を作った人にもらってね。',hajime,'もどる')}
   }
