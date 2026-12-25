@@ -1,50 +1,70 @@
+/* レトロポップ：クリームの方眼、濃い枠線、ずれた影 */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--ji:#23413a;--usu:#5b736c;--ji2:#fff;--midori:#1f7a62;--sen:#c9ddd6;--haikei:#eef7f4;--aka:#a8322a}
-body{margin:0;background:var(--haikei);color:var(--ji);font:17px/1.6 "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+:root{--ji:#333;--usu:#665f57;--sen:#333;--kami:#fffdf0;--masu:#f3ecd2;--pink:#ffc9d6;--koi:#ff9db3;--mint:#c8f0dc;--ki:#ffe38a;--mizu:#a9e4f8;--aka:#c81e42;--kage:#f7b6c5}
+body{margin:0;background-color:var(--kami);background-image:linear-gradient(var(--masu) 1px,transparent 1px),linear-gradient(90deg,var(--masu) 1px,transparent 1px);background-size:24px 24px;color:var(--ji);font:17px/1.6 "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
 h1{font-size:1.4rem;margin:0}h2{font-size:1.2rem;margin:0 0 8px}h3{font-size:1rem;margin:24px 0 8px}
-button{font:inherit;font-weight:bold;min-height:44px;padding:8px 20px;border:0;border-radius:12px;background:var(--midori);color:var(--ji2);touch-action:manipulation;white-space:nowrap}
+button{font:inherit;font-weight:bold;min-height:44px;padding:8px 20px;border:2px solid var(--sen);border-radius:12px;background:var(--koi);color:var(--ji);box-shadow:3px 3px 0 var(--sen);touch-action:manipulation;white-space:nowrap}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sen)}
 button:disabled{opacity:.5}
-button.usui{background:#fff;color:var(--midori);border:1px solid var(--sen)}
-button.kesu{background:#fff;color:var(--aka);border:1px solid var(--aka)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e3a21a;outline-offset:2px}
-input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--sen);border-radius:12px;background:#fff;color:inherit}
+button.usui{background:#fff}
+button.kesu{background:#fff;color:var(--aka);border-color:var(--aka);box-shadow:3px 3px 0 var(--aka)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0b84b0;outline-offset:2px}
+input,textarea{font:inherit;width:100%;padding:10px 14px;border:2px solid var(--sen);border-radius:14px;background:#fff;color:inherit}
 label{display:block;margin:16px 0}
 .e{color:var(--aka);font-weight:bold;margin:0}.e:empty{display:none}
 .hako{max-width:420px;margin:0 auto;padding:12vh 20px 40px}
+.hako>h1::before{content:"";display:inline-block;width:27px;height:24px;margin-right:10px;vertical-align:-3px;background:url(dot.svg) center/contain no-repeat}
 .hako button{width:100%;margin-top:16px}
-.chui{background:#fff6dc;border-radius:12px;padding:12px 16px;font-weight:bold}
-#ban{height:100vh;height:100dvh;max-width:760px;margin:0 auto;display:flex;flex-direction:column}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px}
-header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tsunagi{margin:0;padding:6px 16px;background:#fff6dc;text-align:center}
-#ms{flex:1;overflow-y:auto;list-style:none;margin:0;padding:8px 16px;overscroll-behavior:contain}
-.hi{text-align:center;color:var(--usu);font-size:.85rem;margin:16px 0 8px}
-.kara{text-align:center;color:var(--usu);margin-top:20vh}
-.m{margin:0 0 12px;max-width:85%;width:fit-content}
-.m .u{font-size:.85rem;color:var(--usu)}
-.m .b{background:#fff;border-radius:4px 16px 16px;padding:8px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.m.w{margin-left:auto}.m.w .u{text-align:right}.m.w .b{background:#cdeadf;border-radius:16px 4px 16px 16px}
-.m button{min-height:44px;padding:4px 12px;font-size:.85rem;font-weight:normal;background:none;color:var(--usu);text-decoration:underline}
-#kaku{padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--sen)}
-.gyo{display:flex;gap:8px;align-items:stretch}#t{resize:none;flex:1;min-width:0}
-.kazu{margin:2px 0 0;font-size:.85rem;color:var(--usu)}.kazu.over{color:var(--aka);font-weight:bold}
+.chui{background:var(--ki);border:2px solid var(--sen);border-radius:12px;box-shadow:4px 4px 0 var(--kage);padding:12px 16px;font-weight:bold}
+
+/* 部屋の画面 */
+#ban{height:100vh;height:100dvh;--yoko:max(16px,calc(50% - 364px));display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px 12px;padding:10px 16px}
+#ban header{padding-left:var(--yoko);padding-right:var(--yoko);background:var(--kami);border-bottom:2px solid var(--sen);padding-top:calc(10px + env(safe-area-inset-top))}
+header h1{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;white-space:nowrap}
+.kao{border:2px solid var(--sen);border-radius:50%;flex-shrink:0}
+#erabi{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 0;border:0;background:none;box-shadow:none;font-size:1.3rem}
+#ban-na{overflow:hidden;text-overflow:ellipsis}
+.botans{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}.botans button{padding:6px 12px;font-size:.85rem;box-shadow:2px 2px 0 var(--sen)}
+#namae{background:var(--ki)}#osh{background:var(--mint)}#home{background:var(--mizu)}
+.tsunagi{margin:0;padding:6px 16px;background:var(--ki);border-bottom:2px solid var(--sen);text-align:center}
+#ms{flex:1;overflow-y:auto;list-style:none;margin:0;padding:8px calc(var(--yoko) + 8px);overscroll-behavior:contain}
+.hi{width:fit-content;margin:16px auto 12px;padding:0 14px;background:#fff;border:2px solid var(--sen);border-radius:99px;font-size:.8rem}
+.kara{text-align:center;color:var(--usu);margin-top:16vh}
+.kara::before{content:"";display:block;width:72px;height:64px;margin:0 auto 16px;background:url(dot.svg) center/contain no-repeat}
+.m{margin:0 0 14px;max-width:85%;width:fit-content}
+.m .u{font-size:.85rem;color:var(--usu);margin-bottom:4px}
+.m .b{position:relative;background:var(--mint);border:2px solid var(--sen);border-radius:14px 14px 14px 0;box-shadow:4px 4px 0 var(--kage);padding:8px 16px;min-width:64px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m .b::before,.m .b::after{content:"";position:absolute;pointer-events:none;background:center/contain no-repeat}
+.m .b::before{left:-13px;bottom:-2px;width:18px;height:18px;background-image:url(shippo-h.svg)}
+.m .b::after{right:-24px;top:-16px;width:40px;height:33px;background-image:url(kira.svg)}
+.m.w{margin-left:auto}.m.w .u{text-align:right}
+.m.w .b{background:var(--pink);border-radius:14px 14px 0;box-shadow:-4px 4px 0 #f3dfa2}
+.m.w .b::before{left:auto;right:-13px;background-image:url(shippo-w.svg)}
+.m.w .b::after{top:auto;right:8px;bottom:-20px;width:36px;height:30px;background-image:url(ribon.svg)}
+.m button{min-height:44px;padding:4px 12px;border:0;background:none;box-shadow:none;color:var(--usu);font-size:.85rem;font-weight:normal;text-decoration:underline}
+.m.w button{display:block;margin:0 46px 0 auto}
+#kaku{position:relative;padding:12px var(--yoko) calc(8px + env(safe-area-inset-bottom));background:var(--kami);border-top:2px solid var(--sen)}
+#kaku::before{content:"";position:absolute;left:calc(var(--yoko) + 4px);top:-14px;width:27px;height:24px;background:url(dot.svg) center/contain no-repeat}
+.gyo{display:flex;gap:10px;align-items:stretch}#t{resize:none;flex:1;min-width:0}
+.kazu{margin:4px 0 0;font-size:.85rem;color:var(--usu)}.kazu.over{color:var(--aka);font-weight:bold}
+.kazu-maru{min-width:1.9em;padding:0 .4em;border:2px solid var(--sen);border-radius:1em;background:var(--aka);color:#fff;font-size:.85rem;line-height:1.6em;text-align:center}
+
+/* 部屋をえらぶ・手順 */
+#heya-l{list-style:none;margin:16px 0 28px;padding:0}#heya-l button{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;white-space:normal;text-align:left;overflow-wrap:anywhere}#heya-l button:not(.usui){background:var(--mint)}.ima{font-size:.85rem;font-weight:normal;flex-shrink:0}
+.tejun{padding-left:1.4em}.tejun li{margin:12px 0}.tejun strong{display:block;width:fit-content;margin:8px 0;padding:0 16px;background:var(--ki);border:2px solid var(--sen);border-radius:12px;box-shadow:4px 4px 0 var(--kage);font-size:2rem;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+
+/* 管理の画面 */
 .hiroi{max-width:820px;margin:0 auto;padding:8px 16px 60px}.hiroi header{padding:10px 0}
-section{background:#fff;border-radius:16px;padding:16px;margin:0 0 16px}
+section{background:#fff;border:2px solid var(--sen);border-radius:16px;box-shadow:4px 4px 0 var(--kage);padding:16px;margin:0 0 20px}
 .narabi,#kms{list-style:none;margin:0;padding:0}
-.narabi li,#kms li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--sen)}
+.narabi li,#kms li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dotted #bdb5a4}
 #kms .b{white-space:pre-wrap;overflow-wrap:anywhere}#kms .u{font-size:.85rem;color:var(--usu)}#kms li>div{min-width:0}
 .kom{color:var(--aka);font-weight:bold}
 .yoko{display:flex;align-items:center;gap:8px;min-height:44px;margin:0}.yoko input{width:22px;height:22px}
-summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--midori);font-weight:bold}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:bold;text-decoration:underline}
 #delroom{margin-top:32px}
-section .gyo{flex-wrap:wrap}section .gyo button{flex:1}
-.botans{display:flex;gap:8px;flex-shrink:0}.botans button{padding:8px 12px;font-size:.85rem}
-.m.w button{display:block;margin-left:auto}
-.tejun{padding-left:1.4em}.tejun li{margin:12px 0}.tejun strong{display:block;font-size:2rem;letter-spacing:.08em;font-variant-numeric:tabular-nums}
-@media(max-width:480px){header{flex-wrap:wrap}}
-.botans{flex-wrap:wrap}section .gyo h2{flex:1;margin:0;align-self:center}
-@media(max-width:480px){.botans{flex-shrink:1}.botans button{padding:8px 10px}}
-#erabi{display:flex;align-items:center;gap:8px;max-width:100%;padding:4px 0;background:none;color:inherit;font-size:1.4rem}#ban-na{overflow:hidden;text-overflow:ellipsis}header h1{min-width:0}
-.kazu-maru{min-width:1.7em;padding:0 .45em;border-radius:1em;background:var(--aka);color:#fff;font-size:.9rem;line-height:1.7em;text-align:center}
-#heya-l{list-style:none;margin:16px 0 28px;padding:0}#heya-l button{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;white-space:normal;text-align:left;overflow-wrap:anywhere}.ima{font-size:.85rem;font-weight:normal;flex-shrink:0}
+section .gyo{flex-wrap:wrap}section .gyo button{flex:1}section .gyo h2{flex:1;margin:0;align-self:center}
+@media(max-width:480px){#ban header{flex-wrap:wrap}.botans{flex-shrink:1;gap:7px}.botans button{padding:6px 7px;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}
