@@ -64,15 +64,28 @@ async function mawaru(kai){
  // 2分さわらなければ、見に行く回数を減らす
  if(!document.hidden)tokei=setTimeout(()=>mawaru(kai),r.s===423?60000:Date.now()-osareta>120000?15000:4000);
 }
+// スタンプは「【スタンプ】ことば」という文字で送り、画面で絵にする
+const ST=['やったー','ありがとう','オッケー','ごめんね','おやすみ','がんばれ','いまいくよ','まってね'],STM='【スタンプ】';
+const stE=n=>{const e=el('img','st');e.src='st-'+(n+1)+'.svg';e.alt='スタンプ：'+ST[n];e.width=150;e.height=125;return e};
+const honbun=t=>{const n=t.startsWith(STM)?ST.indexOf(t.slice(STM.length)):-1;return n<0?el('div','b',t):stE(n)};
+const HAN=[['ii','👍','いいね'],['suki','💗','すき'],['kira','✨','すてき']];
+function hanno(m){
+ const o=el('span','han');
+ for(const[k,e,na]of HAN){const x=m.han.find(h=>h.k===k),n=x?x.n:0;if(m.mine&&!n)continue;
+  const b=el(m.mine?'span':'button',x?.mine?'on':'',e+(n?' '+n:''));b.setAttribute('aria-label',na+(n?' '+n+'人':''));
+  if(m.mine)b.setAttribute('role','img');
+  else{b.type='button';b.setAttribute('aria-pressed',!!x?.mine);b.onclick=async()=>{b.disabled=true;const r=await q({op:'han',tok,id:m.id,k,on:!x?.mine});if(r.s===200||r.s===404)rev=-1;b.disabled=false;mawaru(++ban)}}
+  o.append(b)}
+ return o}
 function kaku(ms,hajimete){
  const o=$('ms'),shita=hajimete||o.scrollHeight-o.scrollTop-o.clientHeight<80,ue=o.scrollTop;let hi='';
  o.replaceChildren(...ms.flatMap(m=>{
   const d=new Date(m.at),h=d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}),r=[];
   if(h!==hi){hi=h;r.push(el('li','hi',h))}
   const li=el('li','m'+(m.mine?' w':''));
-  li.append(el('div','u',(m.mine?'':m.n+'　')+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})),el('div','b',m.t));
-  if(!m.mine){const b=el('button','',m.kom?'大人に知らせる印をつけました':'こまった');b.type='button';b.disabled=m.kom;b.onclick=()=>komatta(b,m.id);li.append(b)}
-  else{const b=el('button','','消す');b.type='button';b.onclick=()=>kesu(b,m.id);li.append(b)}
+  li.append(el('div','u',(m.mine?'':m.n+'　')+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})),honbun(m.t));const a=el('div','ato');li.append(a);if(m.han)a.append(hanno(m));
+  if(!m.mine){const b=el('button','',m.kom?'大人に知らせる印をつけました':'こまった');b.type='button';b.disabled=m.kom;b.onclick=()=>komatta(b,m.id);a.append(b)}
+  else{const b=el('button','','消す');b.type='button';b.onclick=()=>kesu(b,m.id);a.append(b)}
   r.push(li);return r}));
  if(!ms.length)o.append(el('li','kara','まだメッセージはありません'));
  o.scrollTop=shita?o.scrollHeight:ue;
@@ -95,12 +108,16 @@ $('hairu-f').onsubmit=async e=>{e.preventDefault();if(isogashi)return;isogashi=t
  $('hairu-e').textContent={400:'ニックネームは、1文字から10文字で入れてね。',403:'合言葉がちがいます。',409:'そのニックネームは、もう使われています。',410:'部屋がいっぱいです（10人まで）。',429:'まちがいが続いたので、10分たってから ためしてね。'}[r.s]||TSU};
 const nagasa=()=>[...$('t').value.trim()].length;
 $('t').oninput=()=>{const n=nagasa();$('kazu').textContent=n;$('kazu').parentNode.classList.toggle('over',n>200)};
-$('kaku').onsubmit=async e=>{e.preventDefault();const t=$('t').value,n=nagasa();$('kaku-e').textContent='';
+const stTojiru=v=>{$('st-l').hidden=v;$('st-b').setAttribute('aria-expanded',!v);$('st-b').textContent=v?'スタンプ':'とじる'};
+$('st-l').append(...ST.map((s,n)=>{const b=el('button');b.type='button';b.setAttribute('aria-label',s);b.append(stE(n));b.onclick=()=>okuru(STM+s);return b}));
+$('st-b').onclick=()=>stTojiru(!$('st-l').hidden);
+$('kaku').onsubmit=e=>{e.preventDefault();okuru($('t').value)};
+async function okuru(t){const n=[...t.trim()].length;$('kaku-e').textContent='';
  if(isogashi||!n)return;if(n>200){$('kaku-e').textContent='200文字までにしてね。';return}
  isogashi=true;$('okuru').disabled=true;const r=await q({op:'post',tok,t});isogashi=false;$('okuru').disabled=false;
- if(r.s===200){if($('t').value===t){$('t').value='';$('t').oninput()}$('ms').scrollTop=$('ms').scrollHeight;return mawaru(++ban)}
+ if(r.s===200){stTojiru(true);if($('t').value===t){$('t').value='';$('t').oninput()}$('ms').scrollTop=$('ms').scrollHeight;return mawaru(++ban)}
  if(r.s===401||r.s===423)return mawaru(++ban);
- $('kaku-e').textContent=r.s===429?'少し待ってから送ってね。':'送れたか分かりませんでした。上に出ていなければ、もういちど送ってね。'};
+ $('kaku-e').textContent=r.s===429?'少し待ってから送ってね。':'送れたか分かりませんでした。上に出ていなければ、もういちど送ってね。'}
 $('deru').onclick=async()=>{if(!confirm('この部屋から出ますか？\n\nもういちど入るには、招待リンクと合言葉がいります。'))return;
  const t=tok,r=await q({op:'leave',tok:t});if(r.s!==200&&r.s!==401)return alert(TSU);
  hazusu(t);clearTimeout(tokei);ban++;if(hs.length)return hajime();
