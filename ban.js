@@ -8,7 +8,7 @@ const nokosu=()=>{try{localStorage.setItem(KIROKU,JSON.stringify(hs))}catch{}};
 try{const v=JSON.parse(localStorage.getItem(KIROKU)),mae=localStorage.getItem('renraku.v1');
  if(Array.isArray(v))hs=v.filter(h=>h&&typeof h.tok==='string');
  if(mae){if(!hs.some(h=>h.tok===mae))hs.push({tok:mae,mita:0});nokosu();localStorage.removeItem('renraku.v1')}}catch{}
-const q=async b=>{try{const r=await fetch(API,{method:'POST',body:JSON.stringify(b),signal:AbortSignal.timeout(12000)});return{s:r.status,...await r.json()}}catch{return{s:0}}};
+const q=async(b,ms=12000)=>{try{const r=await fetch(API,{method:'POST',body:JSON.stringify(b),signal:AbortSignal.timeout(ms)});return{s:r.status,...await r.json()}}catch{return{s:0}}};
 const miseru=i=>{for(const x of['annai','hairu','ban','bango','uchi','heyas'])$(x).hidden=x!==i};
 const annai=(d,b,f,l)=>{$('annai-dai').textContent=d;$('annai-bun').textContent=b;$('annai-b').hidden=!f;$('annai-b').textContent=l||'もういちど';$('annai-b').onclick=f||null;miseru('annai')};
 const YORU=['今はお休みの時間です','使えるのは、朝6時から夜9時までです。'],TSU='つながりませんでした。ネットを確かめて、もういちど ためしてね。';
@@ -58,7 +58,7 @@ async function mawaru(kai){
  const r=await q({op:'read',tok,rev});if(kai!==ban)return;
  if(r.s===401){hazusu(tok);if(hs.length)return annai('この部屋からは出ています','もういちど入るには、新しい招待リンクを、部屋を作った人にもらってね。',hajime,'ほかの部屋を開く');return annai('部屋から出ています','もういちど入るには、新しい招待リンクを、部屋を作った人にもらってね。')}
  if(r.s===423){rev=0;annai(...YORU,hajime)}
- else if(r.s===200){$('tsunagi').hidden=true;if(r.ms){$('ban-na').textContent=r.name;me=r.me;const h=hs[0];h.name=r.name;h.mita=Math.max(h.mita||0,...r.ms.map(m=>m.id));nokosu();const hajimete=!rev;rev=r.rev;if($('uchi').hidden&&$('heyas').hidden)miseru('ban');kaku(r.ms,hajimete);mita()}}
+ else if(r.s===200){$('tsunagi').hidden=true;if(r.ms){$('ban-na').textContent=r.name;me=r.me;$('sha-b').hidden=!r.sha;const h=hs[0];h.name=r.name;h.mita=Math.max(h.mita||0,...r.ms.map(m=>m.id));nokosu();const hajimete=!rev;rev=r.rev;if($('uchi').hidden&&$('heyas').hidden)miseru('ban');kaku(r.ms,hajimete);mita()}}
  else if(!rev)return annai('連絡板',TSU,()=>hajime());
  else{$('tsunagi').textContent='つながっていません。つなぎ直しています…';$('tsunagi').hidden=false}
  // 2分さわらなければ、見に行く回数を減らす
@@ -68,6 +68,15 @@ async function mawaru(kai){
 const ST=['やったー','ありがとう','オッケー','ごめんね','おやすみ','がんばれ','いまいくよ','まってね'],STM='【スタンプ】';
 const stE=n=>{const e=el('img','st');e.src='st-'+(n+1)+'.svg';e.alt='スタンプ：'+ST[n];e.width=150;e.height=125;return e};
 const honbun=t=>{const n=t.startsWith(STM)?ST.indexOf(t.slice(STM.length)):-1;return n<0?el('div','b',t):stE(n)};
+// 写真は、画面に見えたときに1枚ずつ取りに行き、開いている間だけ覚えておく
+const PIC=new Map();
+const toru=async(e,id,t)=>{if(!PIC.has(id)){const r=await q({op:'pic',tok:t,id},30000);if(r.s!==200){e.classList.add('dame');e.textContent='写真を開けませんでした。押すと、もういちど開きます';return}PIC.set(id,'data:image/jpeg;base64,'+r.d);if(PIC.size>40)PIC.delete(PIC.keys().next().value)}
+ const i=el('img');i.src=PIC.get(id);i.alt='写真';e.classList.remove('dame');e.replaceChildren(i)};
+const mihari=new IntersectionObserver(x=>{for(const v of x)if(v.isIntersecting){mihari.unobserve(v.target);v.target.toru()}},{rootMargin:'200px'});
+const picE=id=>{const e=el('button','pic','写真'),t=tok;e.type='button';e.setAttribute('aria-label','写真を大きく見る');e.toru=()=>toru(e,id,t);
+ e.onclick=()=>{if(!PIC.has(id))return e.toru();$('miru-e').src=PIC.get(id);$('miru-d').showModal()};if(PIC.has(id))e.toru();else mihari.observe(e);return e};
+$('miru-t').onclick=()=>$('miru-d').close();
+$('miru-d').onclick=e=>{if(e.target===$('miru-d'))$('miru-d').close()};
 const HAN=[['ii','👍','いいね'],['suki','💗','すき'],['kira','✨','すてき']];
 function hanno(m){
  const o=el('span','han');
@@ -78,12 +87,12 @@ function hanno(m){
   o.append(b)}
  return o}
 function kaku(ms,hajimete){
- const o=$('ms'),shita=hajimete||o.scrollHeight-o.scrollTop-o.clientHeight<80,ue=o.scrollTop;let hi='';
+ mihari.disconnect();const o=$('ms'),shita=hajimete||o.scrollHeight-o.scrollTop-o.clientHeight<80,ue=o.scrollTop;let hi='';
  o.replaceChildren(...ms.flatMap(m=>{
   const d=new Date(m.at),h=d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}),r=[];
   if(h!==hi){hi=h;r.push(el('li','hi',h))}
   const li=el('li','m'+(m.mine?' w':''));
-  li.append(el('div','u',(m.mine?'':m.n+'　')+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})),honbun(m.t));const a=el('div','ato');li.append(a);if(m.han)a.append(hanno(m));
+  li.append(el('div','u',(m.mine?'':m.n+'　')+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})),m.pic?picE(m.id):honbun(m.t));const a=el('div','ato');li.append(a);if(m.han)a.append(hanno(m));
   if(!m.mine){const b=el('button','',m.kom?'大人に知らせる印をつけました':'こまった');b.type='button';b.disabled=m.kom;b.onclick=()=>komatta(b,m.id);a.append(b)}
   else{const b=el('button','','消す');b.type='button';b.onclick=()=>kesu(b,m.id);a.append(b)}
   r.push(li);return r}));
@@ -111,6 +120,24 @@ $('t').oninput=()=>{const n=nagasa();$('kazu').textContent=n;$('kazu').parentNod
 const stTojiru=v=>{$('st-l').hidden=v;$('st-b').setAttribute('aria-expanded',!v);$('st-b').textContent=v?'スタンプ':'とじる'};
 $('st-l').append(...ST.map((s,n)=>{const b=el('button');b.type='button';b.setAttribute('aria-label',s);b.append(stE(n));b.onclick=()=>okuru(STM+s);return b}));
 $('st-b').onclick=()=>stTojiru(!$('st-l').hidden);
+// 端末の中で小さくしてから送る。描き直すので、撮った場所などの情報は残らない
+async function chiisaku(f){
+ const u=URL.createObjectURL(f),i=new Image();
+ try{i.src=u;await i.decode();const c=document.createElement('canvas');
+  for(const[nagai,shitsu]of[[1280,.8],[1280,.6],[960,.6],[640,.6]]){const b=Math.min(1,nagai/Math.max(i.naturalWidth,i.naturalHeight));c.width=Math.max(1,Math.round(i.naturalWidth*b));c.height=Math.max(1,Math.round(i.naturalHeight*b));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',shitsu);if(d.startsWith('data:image/jpeg')&&d.length<400000)return d}
+  return null}catch{return null}finally{URL.revokeObjectURL(u)}
+}
+let okuruPic=null;
+$('sha-b').onclick=()=>$('sha-f').click();
+$('sha-f').onchange=async()=>{const f=$('sha-f').files[0];$('sha-f').value='';if(!f)return;$('kaku-e').textContent='';const t=tok;$('sha-b').disabled=true;const d=await chiisaku(f);$('sha-b').disabled=false;
+ if(t!==tok)return;if(!d){$('kaku-e').textContent='この写真は開けませんでした。ほかの写真をえらんでね。';return}
+ okuruPic={d,t};$('okuru-e').src=d;$('okuru-er').textContent='';$('okuru-d').showModal()};
+$('okuru-y').onclick=()=>$('okuru-d').close();
+$('okuru-d').onclose=()=>{okuruPic=null;$('okuru-e').removeAttribute('src')};
+$('okuru-o').onclick=async()=>{const p=okuruPic;if(!p||isogashi)return;isogashi=true;$('okuru-o').disabled=true;$('okuru-er').textContent='';
+ const r=await q({op:'sha',tok:p.t,d:p.d.slice(p.d.indexOf(',')+1)},45000);isogashi=false;$('okuru-o').disabled=false;
+ if([200,401,423].includes(r.s)){if(okuruPic===p)$('okuru-d').close();$('ms').scrollTop=$('ms').scrollHeight;return mawaru(++ban)}
+ if(okuruPic===p)$('okuru-er').textContent={403:'この部屋では、写真を送れません。',409:'この部屋の写真がいっぱいです。大人に、古い写真を消してもらってね。',413:'写真が大きすぎました。ほかの写真をえらんでね。',429:'少し待ってから送ってね。'}[r.s]||'送れたか分かりませんでした。「やめる」を押して、出ていなければ、もういちど送ってね。'};
 $('kaku').onsubmit=e=>{e.preventDefault();okuru($('t').value)};
 async function okuru(t){const n=[...t.trim()].length;$('kaku-e').textContent='';
  if(isogashi||!n)return;if(n>200){$('kaku-e').textContent='200文字までにしてね。';return}
