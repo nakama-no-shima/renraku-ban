@@ -114,3 +114,9 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 .futatsu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.futatsu button{padding:6px 14px;font-size:.9rem}
 .narabi li>div:first-child{min-width:0;overflow-wrap:anywhere}.bg strong{font-size:1.6rem;font-variant-numeric:tabular-nums}
 .yoko.sha+.yoko.sha{margin-top:10px}#jibun{margin:12px 0}#kms .b+button,#kms .kom+button{margin-top:6px}
+
+/* 端末を足す */
+.shirushi{display:inline-block;margin:0 6px;padding:0 10px;background:var(--mizu);border:2px solid var(--sen);border-radius:10px;font-size:.9rem;white-space:nowrap}
+.tejun li button{display:block}.hako .tejun li button{margin-top:8px}.tanmatsu{margin-top:28px}.tanmatsu h2{margin:0}.tanmatsu p{margin:8px 0 0;font-size:.95rem}
+#atarashii button{margin:6px 4px 2px;padding:4px 14px;font-size:.85rem;min-height:40px}#atarashii span{display:block;font-weight:bold}
+#jibun-l{display:flex;flex-direction:column;gap:10px;margin:12px 0}#jibun-l button{white-space:normal;overflow-wrap:anywhere}#jibun-f button,#jibun-y,#bg-c,#bg-t{width:100%}#jibun-y{margin-top:14px}#jibun-f{border-top:2px dotted #bdb5a4}

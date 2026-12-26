@@ -16,14 +16,19 @@ $('kagi-f').onsubmit=async e=>{e.preventDefault();key=$('key').value;const r=awa
 const HS='renraku.v2',yomu=()=>{try{const v=JSON.parse(localStorage.getItem(HS));return Array.isArray(v)?v.filter(h=>h&&typeof h.tok==='string'):[]}catch{return[]}};
 // どの部屋にも入っていなければ、もどる先が無いので出さない
 for(const b of document.querySelectorAll('.modoru')){b.hidden=!yomu().length;b.onclick=()=>{location.href='./'}}
+let hairuH='';
+const jibunE=e=>{$('jibun-e').textContent=e};
 async function hairu(id){
- let r=await q('k.hairu',{room:id,toks:yomu().map(h=>h.tok)});
- if(r.s===200&&!r.tok&&r.mae){if(!confirm('前に使った「'+r.mae+'」として入りますか？\n\n前に入っていた端末やアイコンからは、出ることになります。'))return;r=await q('k.hairu',{room:id,modoru:true})}
- else if(r.s===200&&!r.tok){const n=prompt('この部屋で使うニックネーム（10文字まで）\n合言葉はいりません。');if(n===null)return;r=await q('k.hairu',{room:id,n});
-  const e={400:'ニックネームは、1文字から10文字で入れてください。',409:'そのニックネームは、もう使われています。前の自分に戻るときは、「見る」を押して、入っている人の「入り直しの番号」を使ってください。',410:'部屋がいっぱいです（10人まで）。'}[r.s];if(e)$('kan-e').textContent=e}
- if(!r.tok){if(r.s!==200)$('kan-e').scrollIntoView({block:'center'});return}
+ const r=await q('k.hairu',{room:id,toks:yomu().map(h=>h.tok)});if(r.s!==200)return;if(r.tok)return haitta(r);
+ hairuH=id;jibunE('');$('jibun-n').value='';$('jibun-h').textContent=r.hito.length?'この中に、もう自分はいますか？':'ニックネームを決めてください';$('jibun-h').nextElementSibling.hidden=!r.hito.length;$('jibun-f').querySelector('label').firstChild.textContent=(r.hito.length?'いないとき：はじめて使う':'この部屋で使う')+'ニックネーム（10文字まで）';
+ $('jibun-l').replaceChildren(...r.hito.map(m=>botan(m.nick+(m.oya?'（前に選んだ自分）':''),m.oya?'':'usui',async()=>{if(!confirm('「'+m.nick+'」として入ります。\n\n書いたものは「'+m.nick+'」の名前で出ます。自分の名前でまちがいないですか？'))return;const x=await q('k.hairu',{room:id,id:m.id});x.tok?haitta(x):jibunE('入れませんでした。もういちど試してください。')})));
+ $('jibun-d').showModal()}
+$('jibun-y').onclick=()=>$('jibun-d').close();
+$('jibun-f').onsubmit=async e=>{e.preventDefault();const b=$('jibun-f').querySelector('button');b.disabled=true;const r=await q('k.hairu',{room:hairuH,n:$('jibun-n').value});b.disabled=false;if(r.tok)return haitta(r);
+ jibunE({400:'ニックネームは、1文字から10文字で入れてください。',409:'そのニックネームは、もう使われています。それが自分なら、上の名前を押してください。',410:'部屋がいっぱいです（10人まで）。'}[r.s]||'つながりませんでした。もういちど試してください。')};
+function haitta(r){
  const hs=yomu(),h=hs.find(h=>h.tok===r.tok)||{tok:r.tok,mita:0};h.i=r.i;
- try{localStorage.setItem(HS,JSON.stringify([h,...hs.filter(x=>x!==h)]))}catch{$('kan-e').textContent='この画面では記録を残せないので、入れません。';return}
+ try{localStorage.setItem(HS,JSON.stringify([h,...hs.filter(x=>x!==h)]))}catch{$('jibun-d').close();$('kan-e').textContent='この画面では記録を残せないので、入れません。';return}
  location.href='./'}
 $('jibun').onclick=()=>hairu(room);
 $('toji').onclick=()=>location.reload();
@@ -31,7 +36,7 @@ function heyas({rooms:rs,kodomo}){$('kodomo').parentNode.hidden=kodomo===undefin
 const ichiran=async()=>{const r=await q('k.rooms');if(r.s===200)heyas(r)};
 $('kodomo').onchange=async()=>{const on=$('kodomo').checked;$('kodomo').disabled=true;const r=await q('k.kodomo',{on});$('kodomo').disabled=false;if(r.s!==200)$('kodomo').checked=!on};
 async function hiraku(id){const r=await q('k.view',{room:id});if(r.s!==200)return;room=id;mieru=r;$('heya').hidden=false;$('hn').textContent=r.name;$('sha').checked=r.sha;$('fil').checked=r.fil;$('tsukuri').textContent=r.tsukuri?'作った人：'+r.tsukuri:'';$('pass-e').textContent='';$('hito-h').textContent='入っている人（'+r.members.length+'人）';jikanMiru(r);$('link').value=MOTO+'#i='+r.inv;
- $('hito').replaceChildren(...(r.members.length?r.members.map(m=>{const li=el('li');const d=el('div','',m.nick+(m.oya?'（管理者）':'')),g=el('div','futatsu');d.append(el('div','usui-ji',hiji(m.at)+' に入った'));li.append(d,g);g.append(botan('入り直しの番号','usui',async()=>{if(!confirm(m.nick+' の入り直しの番号を出しますか？\n\n記録が消えたり、端末を替えたりした人が、同じ名前で戻るための番号です。本人だけに伝えてください。'))return;const x=await q('k.bango',{room,id:m.id});if(x.s!==200)return;d.querySelector('.bg')?.remove();const b=el('div','bg');b.append(el('strong','',x.h.slice(0,4)+' '+x.h.slice(4)),el('div','usui-ji','24時間、1回だけ使えます。連絡板を開いて「もう入っている人」に入れてもらってください。番号で入ると、前の端末からは出ます。'));d.append(b)}),botan('参加を止める','usui',async()=>{if(!confirm(m.nick+' の参加を止めますか？\n\n入り直せないように、招待リンクも新しくなります。前のリンクは使えなくなります。'))return;const x=await q('k.stop',{room,id:m.id});if(x.s===200){await hiraku(room);await ichiran()}}));return li}):[el('li','','まだだれもいません')]));kakikomi()}
+ $('hito').replaceChildren(...(r.members.length?r.members.map(m=>{const li=el('li');const d=el('div','',m.nick+(m.oya?'（管理者）':'')),g=el('div','futatsu');d.append(el('div','usui-ji',hiji(m.at)+' に入った'+(m.dai>1?'・'+m.dai+'台で使用中':'')));li.append(d,g);g.append(botan('入り直しの番号','usui',async()=>{const x=await q('k.bango',{room,id:m.id});if(x.s!==200)return;$('bg-n').textContent=m.nick+' の入り直しの番号';$('bg-h').textContent=x.h.slice(0,4)+' '+x.h.slice(4);$('bg-c').onclick=()=>kopi($('bg-c'),x.h,'番号をコピー');$('bg-d').showModal()}),botan('端末を全部外す','usui',async()=>{if(!confirm(m.nick+' の端末を全部外しますか？\n\nなくした端末や、知らない端末があるときに使います。名前と書き込みは残ります。戻るには「入り直しの番号」がいります。'))return;const x=await q('k.hazusu',{room,id:m.id});if(x.s===200)await hiraku(room)}),botan('参加を止める','usui',async()=>{if(!confirm(m.nick+' の参加を止めますか？\n\n入り直せないように、招待リンクも新しくなります。前のリンクは使えなくなります。'))return;const x=await q('k.stop',{room,id:m.id});if(x.s===200){await hiraku(room);await ichiran()}}));return li}):[el('li','','まだだれもいません')]));kakikomi()}
 // 送られたファイルを、切れはしからつないで保存する
 const ABUNAI=/\.(exe|com|scr|bat|cmd|ps1|vbs|vbe|js|jse|wsf|hta|msi|msix|lnk|reg|jar|app|dmg|pkg|command|sh|apk|iso|xhtml|svg|html?)$/i;
 const filE=m=>{const n=m.t.replace('【ファイル】','').split('\n')[0].replace(/[\/\\:*?"<>|]/g,'_').replace(/[. ]+$/,'')||'ファイル',h=room,b=botan('ファイルを保存','usui',async()=>{
@@ -55,6 +60,10 @@ $('jikan-b').onclick=async()=>{const z=$('zutto').checked,a=z?0:+$('ake').value,
 $('komdake').onchange=kakikomi;
 $('make').onsubmit=async e=>{e.preventDefault();const b=$('make').querySelector('button');b.disabled=true;const r=await q('k.make',{name:$('mname').value,pass:$('mpass').value});b.disabled=false;if(r.s===200){$('make').reset();$('tsukuru').open=false;await ichiran();await hiraku(r.room)}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='コピーしました'}catch{$('link').focus();$('link').select();let ok=false;try{ok=document.execCommand('copy')}catch{}$('copy').textContent=ok?'コピーしました':'色の付いたリンクをコピーしてね'}setTimeout(()=>{$('copy').textContent='リンクをコピー'},2500)};
+// コピーが止められている画面では、文字をえらんでコピーする
+async function kopi(b,t,moto){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const i=el('textarea');i.value=t;i.readOnly=true;(b.closest('dialog')||document.body).append(i);i.select();try{ok=document.execCommand('copy')}catch{ok=false}i.remove()}
+ b.textContent=ok?'コピーしました':'長押しでコピーしてください';setTimeout(()=>{b.textContent=moto},2500)}
+$('bg-t').onclick=()=>$('bg-d').close();
 $('rename').onclick=async()=>{const name=prompt('部屋の新しい名前（20文字まで）',mieru.name);if(name===null)return;const r=await q('k.name',{room,name});if(r.s===400)$('kan-e').textContent='部屋の名前は、1文字から20文字までです。顔文字は、見た目より文字数が多いことがあります。';if(r.s===200){await hiraku(room);await ichiran()}};
 $('relink').onclick=async()=>{if(!confirm('招待リンクを作り直しますか？\n\n前のリンクは使えなくなります。もう入っている人は、そのまま使えます。'))return;const r=await q('k.link',{room});if(r.s===200)await hiraku(room)};
 $('delroom').onclick=async()=>{if(!confirm('「'+mieru.name+'」を消しますか？\n\n書き込みも全部消えて、元に戻せません。'))return;const r=await q('k.delroom',{room});if(r.s===200){$('heya').hidden=true;room='';await ichiran()}};
