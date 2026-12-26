@@ -65,7 +65,7 @@ async function hajime(){
  else if(r.s===404)annai('このリンクは使えません','新しい招待リンクを、部屋の人にもらってね。',()=>{kesuHash();hajime()},'番号やほかのリンクで入る');
  else annai('連絡板',TSU,hajime);
 }
-const DETA='もういちど入るときは、使っているほかの端末で「端末を足す」を押して番号を出すか、連絡板を用意した大人に「入り直しの番号」を出してもらってね。作った人が消した部屋には、もう入れません。';
+const DETA='もういちど入るときは、使っているほかの端末で「端末を足す」を押して番号を出すか、管理人に「入り直しの番号」を出してもらってね。作った人が消した部屋には、もう入れません。';
 // 知らない端末が自分の名前で入ったら気づけるように、新しく足されたら部屋の上に出す。自分がその端末のときは出さない
 let dai=1,ta=0;
 const toki=t=>new Date(t).toLocaleString('ja-JP',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -141,7 +141,7 @@ function kaku(ms,hajimete){
   if(h!==hi){hi=h;r.push(el('li','hi',h))}
   const li=el('li','m'+(m.mine?' w':''));
   li.append(el('div','u',(m.mine?'':m.n+'　')+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})),m.pic?picE(m.id):m.t==='【写真】'?el('div','b','（古い写真は消えました）'):m.fil?filE(m):m.t.startsWith(STF)?el('div','b','（古いファイルは消えました）'):honbun(m.t));const a=el('div','ato');li.append(a);if(m.han)a.append(hanno(m));
-  if(!m.mine){const b=el('button','',m.kom?'大人に知らせる印をつけました':'こまった');b.type='button';b.disabled=m.kom;b.onclick=()=>komatta(b,m.id);a.append(b)}
+  if(!m.mine){const b=el('button','',m.kom?'管理人に知らせる印をつけました':'こまった');b.type='button';b.disabled=m.kom;b.onclick=()=>komatta(b,m.id);a.append(b)}
   else{const b=el('button','','消す');b.type='button';b.onclick=()=>kesu(b,m.id);a.append(b)}
   if(m.pic){const b=el('button','ho','保存');b.type='button';b.setAttribute('aria-label','写真を保存する');b.onclick=()=>{if(!PIC.has(m.id))return li.querySelector('.pic').click();hozonP(m.id);if(!IOS){b.textContent='保存しました';setTimeout(()=>{b.textContent='保存'},2500)}};a.append(b)}
   r.push(li);return r}));
@@ -155,9 +155,9 @@ async function kesu(b,id){
  b.disabled=false;b.textContent='消せませんでした。もういちど';
 }
 async function komatta(b,id){
- if(!confirm('このメッセージに「こまった」の印をつけますか？\n\n大人が管理の画面を見たときに分かります。ほかの友達には見えません。\nいそぐときは、近くの大人に話してね。'))return;
+ if(!confirm('このメッセージに「こまった」の印をつけますか？\n\n管理人が管理の画面を見たときに分かります。ほかの友達には見えません。\nいそぐときは、近くの大人に話してね。'))return;
  b.disabled=true;const r=await q({op:'kom',tok,id});
- if(r.s===200){b.textContent='大人に知らせる印をつけました';rev=-1}else{b.disabled=false;b.textContent='つけられませんでした。もういちど'}
+ if(r.s===200){b.textContent='管理人に知らせる印をつけました';rev=-1}else{b.disabled=false;b.textContent='つけられませんでした。もういちど'}
 }
 $('hairu-f').onsubmit=async e=>{e.preventDefault();if(isogashi)return;isogashi=true;const b=e.submitter||$('hairu-f').querySelector('button');b.disabled=true;$('hairu-e').textContent='';
  const r=await q({op:'join',i:sasoi||'',p:$('p').value,n:$('n').value});isogashi=false;b.disabled=false;
@@ -188,7 +188,7 @@ $('okuru-d').onclose=()=>{okuruPic=null;$('okuru-e').removeAttribute('src')};
 $('okuru-o').onclick=async()=>{const p=okuruPic;if(!p||isogashi)return;isogashi=true;$('okuru-o').disabled=true;$('okuru-er').textContent='';
  const r=await q({op:'sha',tok:p.t,d:p.d.slice(p.d.indexOf(',')+1)},45000);isogashi=false;$('okuru-o').disabled=false;
  if([200,401,423].includes(r.s)){if(okuruPic===p)$('okuru-d').close();$('ms').scrollTop=$('ms').scrollHeight;return mawaru(++ban)}
- if(okuruPic===p)$('okuru-er').textContent={403:'この部屋では、写真を送れません。',409:'この部屋の写真がいっぱいです。大人に、古い写真を消してもらってね。',413:'写真が大きすぎました。ほかの写真をえらんでね。',429:'少し待ってから送ってね。'}[r.s]||'送れたか分かりませんでした。「やめる」を押して、出ていなければ、もういちど送ってね。'};
+ if(okuruPic===p)$('okuru-er').textContent={403:'この部屋では、写真を送れません。',409:'この部屋の写真がいっぱいです。管理人に、古い写真を消してもらってね。',413:'写真が大きすぎました。ほかの写真をえらんでね。',429:'少し待ってから送ってね。'}[r.s]||'送れたか分かりませんでした。「やめる」を押して、出ていなければ、もういちど送ってね。'};
 let okuruF=null;
 $('fil-b').onclick=()=>$('fil-f').click();
 $('fil-f').onchange=()=>{const f=$('fil-f').files[0],h=tok;if(!f||!h)return;const er=x=>{$('kaku-e').textContent=x;$('fil-f').value=''};$('kaku-e').textContent='';
@@ -261,13 +261,13 @@ $('namae').onclick=async()=>{const n=prompt('新しいニックネーム（10文
 // コピーが止められている画面では、文字をえらんでコピーする
 async function kopi(b,t,moto){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const i=el('textarea');i.value=t;i.readOnly=true;(b.closest('dialog')||document.body).append(i);i.select();try{ok=document.execCommand('copy')}catch{ok=false}i.remove()}
  b.textContent=ok?'コピーしました':'コピーできませんでした。長押しでコピーしてね';setTimeout(()=>{b.textContent=moto},2500)}
-const sasouE=(i,p,r={})=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、'+(r.saku?'部屋を作った「'+r.saku+'」か、':'')+'連絡板を用意した大人に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-d').showModal()};
+const sasouE=(i,p,r={})=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、'+(r.saku?'部屋を作った「'+r.saku+'」か、':'')+'管理人'+(r.kan?'「'+r.kan+'」':'')+'に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-d').showModal()};
 $('sasou-t').onclick=()=>$('sasou-d').close();
 $('sasou').onclick=async()=>{const t=tok,r=await q({op:'sasou',tok:t});if(t!==tok)return;if(r.s===200)return sasouE(r.i,r.p,r);if(r.s===401||r.s===423)return mawaru(++ban);alert(TSU)};
 $('tsuku-f').onsubmit=async e=>{e.preventDefault();if(isogashi)return;isogashi=true;const b=$('tsuku-f').querySelector('button'),p=$('tsuku-p').value;b.disabled=true;$('tsuku-e').textContent='';
  const r=await q({op:'tsuku',tok,name:$('tsuku-n').value,pass:p});isogashi=false;b.disabled=false;
  if(r.s===200){$('tsuku-f').reset();$('tsuku').open=false;await haitta(r.tok,r.i);return sasouE(r.i,p.trim())}
- $('tsuku-e').textContent={400:'名前は1文字から20文字、合言葉は4文字以上で入れてね。',401:'今の部屋から出ています。もどって、ほかの部屋を開いてね。',403:'今は、管理者だけが部屋を作れます。',409:'部屋を作れるのは、1人3つまでです。自分で作った部屋を開いて「この部屋を消す」を押すと、また作れます。',410:'部屋がいっぱいです。連絡板を用意した大人に聞いてね。',423:yoru(r)[1]}[r.s]||TSU};
+ $('tsuku-e').textContent={400:'名前は1文字から20文字、合言葉は4文字以上で入れてね。',401:'今の部屋から出ています。もどって、ほかの部屋を開いてね。',403:'今は、管理人だけが部屋を作れます。',409:'部屋を作れるのは、1人3つまでです。自分で作った部屋を開いて「この部屋を消す」を押すと、また作れます。',410:'部屋がいっぱいです。管理人に聞いてね。',423:yoru(r)[1]}[r.s]||TSU};
 const modoru=()=>{if(!yasumi)return miseru('ban');miseru('annai');hajime()};
 $('uchi-b').onclick=modoru;
 // 名前の横の「もどる」は、下の「もどる」と同じ動き

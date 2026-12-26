@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="連絡板">
 </head>
 <body>
-<main id="annai" class="hako" hidden><h1 id="annai-dai">連絡板</h1><p id="annai-bun" role="status"></p><button id="annai-b" type="button">もういちど</button><button id="annai-k" class="usui kan-b" type="button" hidden>管理の画面（管理者専用）</button></main>
+<main id="annai" class="hako" hidden><h1 id="annai-dai">連絡板</h1><p id="annai-bun" role="status"></p><button id="annai-b" type="button">もういちど</button><button id="annai-k" class="usui kan-b" type="button" hidden>管理の画面（管理人専用）</button></main>
 <main id="hairu" class="hako" hidden>
 <div class="atama"><button class="modoru usui" type="button" data-b="hairu-b" id="hairu-m">← もどる</button><h1 id="heya-na"></h1></div>
-<p class="chui">大人も読めます。<br>本名、住所、学校名は書かないでね。</p>
+<p class="chui">管理人も読めます。<br>本名、住所、学校名は書かないでね。</p>
 <form id="hairu-f">
 <label>合言葉<input id="p" autocomplete="off" autocapitalize="off" maxlength="40" required></label>
 <label>ニックネーム（10文字まで）<input id="n" autocomplete="off" maxlength="20" required></label>
@@ -33,17 +33,17 @@
 <ul id="heya-l"></ul>
 <div class="deru-g"><button id="deru" class="kesu" type="button">今の部屋から出る</button><button id="heyakeshi" class="kesu" type="button" hidden>この部屋を消す</button></div>
 <form id="fuyasu"><label>招待された部屋に入る<input id="fu" autocomplete="off" autocapitalize="off" placeholder="招待リンクか、8けたの番号" required></label><p id="fu-e" class="e" role="alert"></p><button>入る</button><button class="usui na-b" type="button">部屋の名前と合言葉で入る</button></form>
-<details id="tsuku" class="ori" hidden><summary>新しい部屋を作る</summary><form id="tsuku-f"><p>作った人が、いちばん先に入ります。使える時間は、今の部屋と同じです。管理者も、部屋とメッセージを見られます。合言葉は、作った人なら、あとから「招待する」で見られます。</p><label>部屋の名前（20文字まで）<input id="tsuku-n" maxlength="40" autocomplete="off" required></label><label>合言葉（4文字以上）<input id="tsuku-p" minlength="4" maxlength="40" autocomplete="off" autocapitalize="off" required></label><p id="tsuku-e" class="e" role="alert"></p><button>作る</button></form></details>
+<details id="tsuku" class="ori" hidden><summary>新しい部屋を作る</summary><form id="tsuku-f"><p>作った人が、いちばん先に入ります。使える時間は、今の部屋と同じです。管理人も、部屋とメッセージを見られます。合言葉は、作った人なら、あとから「招待する」で見られます。</p><label>部屋の名前（20文字まで）<input id="tsuku-n" maxlength="40" autocomplete="off" required></label><label>合言葉（4文字以上）<input id="tsuku-p" minlength="4" maxlength="40" autocomplete="off" autocapitalize="off" required></label><p id="tsuku-e" class="e" role="alert"></p><button>作る</button></form></details>
 <button id="heyas-b" class="usui" type="button">もどる</button>
-<button class="chiisai kan-b" type="button">管理の画面（管理者専用）</button>
+<button class="chiisai kan-b" type="button">管理の画面（管理人専用）</button>
 </main>
 <main id="bango" class="hako" hidden>
 <div class="atama"><button class="modoru usui" type="button" data-b="bango-b" id="bango-m" hidden>← もどる</button><h1>連絡板</h1></div>
 <section><h2>もう入っている人</h2><p>8けたの番号を入れてね。前と同じ名前で使えます。</p><form id="bango-f"><label>8けたの番号<input id="bg" inputmode="numeric" autocomplete="off" placeholder="1234 5678" required></label><p id="bango-e" class="e" role="alert"></p><button>番号で入る</button></form>
-<h3>番号はどこに出る？</h3><ol class="tejun"><li>もう使っている端末で、連絡板の部屋を開く</li><li>上のほうの<b class="shirushi">端末を足す</b>を押すと、番号が大きく出る</li></ol><p>使える端末がないときは、管理者に「入り直しの番号」を出してもらってね。</p></section>
+<h3>番号はどこに出る？</h3><ol class="tejun"><li>もう使っている端末で、連絡板の部屋を開く</li><li>上のほうの<b class="shirushi">端末を足す</b>を押すと、番号が大きく出る</li></ol><p>使える端末がないときは、管理人に「入り直しの番号」を出してもらってね。</p></section>
 <section><h2>はじめて入る人</h2><p>もらった招待リンクを、ここに貼ってね。</p><form id="shotai-f"><label>招待リンク<input id="sl" autocomplete="off" autocapitalize="off" required></label><p id="shotai-e" class="e" role="alert"></p><button>リンクで入る</button><button class="usui na-b" type="button">部屋の名前と合言葉で入る</button></form></section>
 <button id="bango-b" class="usui" type="button" hidden>もどる</button>
-<button class="chiisai kan-b" type="button">管理の画面（管理者専用）</button>
+<button class="chiisai kan-b" type="button">管理の画面（管理人専用）</button>
 </main>
 <main id="uchi" class="hako" hidden>
 <div class="atama"><button class="modoru usui" type="button" data-b="uchi-b">← もどる</button><h1>端末を足す</h1></div>
@@ -71,11 +71,11 @@
 <div class="shita"><p class="kazu"><span id="kazu">0</span> / 200</p><span class="migi"><button id="sha-b" type="button" hidden>写真</button><input id="sha-f" type="file" accept="image/*" hidden><button id="fil-b" type="button" hidden>ファイル</button><input id="fil-f" type="file" hidden><button id="st-b" type="button" aria-expanded="false" aria-controls="st-l">スタンプ</button></span></div>
 </form>
 </div>
-<dialog id="na-d" aria-labelledby="na-h"><h2 id="na-h">部屋の名前と合言葉で入る</h2><form id="na-f"><label>部屋の名前<input id="na-n" autocomplete="off" autocapitalize="off" maxlength="40" required></label><label>合言葉<input id="na-p" autocomplete="off" autocapitalize="off" maxlength="40" required></label><label>ニックネーム（10文字まで）<input id="na-i" autocomplete="off" maxlength="20" required></label><p class="chui">大人も読めます。<br>本名、住所、学校名は書かないでね。</p><p id="na-e" class="e" role="alert"></p><button>入る</button><button id="na-y" class="usui" type="button">やめる</button></form></dialog>
+<dialog id="na-d" aria-labelledby="na-h"><h2 id="na-h">部屋の名前と合言葉で入る</h2><form id="na-f"><label>部屋の名前<input id="na-n" autocomplete="off" autocapitalize="off" maxlength="40" required></label><label>合言葉<input id="na-p" autocomplete="off" autocapitalize="off" maxlength="40" required></label><label>ニックネーム（10文字まで）<input id="na-i" autocomplete="off" maxlength="20" required></label><p class="chui">管理人も読めます。<br>本名、住所、学校名は書かないでね。</p><p id="na-e" class="e" role="alert"></p><button>入る</button><button id="na-y" class="usui" type="button">やめる</button></form></dialog>
 <dialog id="sasou-d" aria-labelledby="sasou-h"><h2 id="sasou-h">友達を招待する</h2><p class="chui">知っている友達だけに送ってね。</p><ol class="tejun"><li>このリンクを送る<input id="sasou-l" readonly aria-label="招待リンク"><button id="sasou-c" type="button">リンクをコピー</button></li><li>合言葉を伝える<span id="sasou-p"></span></li></ol><button id="sasou-t" class="usui" type="button">とじる</button></dialog>
 <dialog id="okuru-d" aria-label="写真を送る前に確かめる"><img id="okuru-e" alt="送る写真"><p class="chui">顔、名札、制服、家のまわりが写っていないかな？<br>見た人は、写真を保存できます。</p><p id="okuru-er" class="e" role="alert"></p><div class="gyo"><button id="okuru-y" class="usui" type="button">やめる</button><button id="okuru-o" type="button">送る</button></div></dialog>
-<dialog id="fil-d" aria-labelledby="fil-h"><h2 id="fil-h">ファイルを送る</h2><p id="fil-n"></p><p class="chui">部屋の人と、管理者が、このファイルを保存できます。名前や住所が書いてあるものは送らないでね。<span id="fil-s" hidden><br>写真をファイルで送ると、撮った場所の情報が残ることがあります。「写真」のボタンから送ってね。</span></p><p id="fil-e" class="e" role="alert"></p><div class="gyo"><button id="fil-y" class="usui" type="button">やめる</button><button id="fil-o" type="button">送る</button></div></dialog>
+<dialog id="fil-d" aria-labelledby="fil-h"><h2 id="fil-h">ファイルを送る</h2><p id="fil-n"></p><p class="chui">部屋の人と、管理人が、このファイルを保存できます。名前や住所が書いてあるものは送らないでね。<span id="fil-s" hidden><br>写真をファイルで送ると、撮った場所の情報が残ることがあります。「写真」のボタンから送ってね。</span></p><p id="fil-e" class="e" role="alert"></p><div class="gyo"><button id="fil-y" class="usui" type="button">やめる</button><button id="fil-o" type="button">送る</button></div></dialog>
 <dialog id="miru-d" aria-label="写真"><img id="miru-e" alt="大きくした写真"><p id="miru-s" role="status"></p><div class="gyo"><button id="miru-t" class="usui" type="button">とじる</button><button id="miru-h" type="button">写真を保存する</button></div></dialog>
-<script src="ban.js?v=17"></script>
+<script src="ban.js?v=18"></script>
 </body>
 </html>
