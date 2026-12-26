@@ -4,6 +4,10 @@ const API=location.hostname==='127.0.0.1'?'http://127.0.0.1:8798/':'https://renr
 const MOTO=location.hostname==='127.0.0.1'?new URL('./',location.href).href:API;
 const $=i=>document.getElementById(i),KIROKU='renraku.v2';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+// 文字を1つ入れてもらう。ブラウザの入力の窓（prompt）は、出せない画面があるので使わない。やめたら null
+const kiku=(dai,setsu,ne='',max=40,min=1)=>new Promise(k=>{const d=el('dialog','kiku'),h=el('h2','',dai),f=el('form'),i=el('input'),g=el('div','gyo'),y=el('button','usui','やめる'),o=el('button','','決める');let r=null;
+ i.value=ne;i.required=true;i.maxLength=max;i.minLength=min;i.autocomplete='off';i.setAttribute('autocapitalize','off');i.setAttribute('aria-label',dai);y.type='button';y.onclick=()=>d.close();f.onsubmit=e=>{e.preventDefault();r=i.value;d.close()};
+ d.onclose=()=>{d.remove();k(r)};g.append(y,o);f.append(i,g);d.append(h,...(setsu?[el('p','',setsu)]:[]),f);document.body.append(d);d.showModal();i.focus();i.select()});
 // 入っている部屋の一覧：tok 参加の印、name 部屋の名前、i 招待の印、mita 最後に見たメッセージ。先頭が今の部屋
 let hs=[];
 const nokosu=()=>{try{localStorage.setItem(KIROKU,JSON.stringify(hs))}catch{}};
@@ -255,7 +259,7 @@ $('home').onclick=async()=>{const r=await q({op:'utsuru',tok});if(r.s!==200)retu
 $('atarashii-b').onclick=()=>{hs[0].ta=ta;nokosu();$('atarashii').hidden=true};
 $('atarashii-m').onclick=()=>$('home').click();
 $('uchi-z').onclick=async()=>{if(!confirm('この端末だけを残して、ほかの端末を全部外しますか？\n\n外した端末で使うには、もういちど番号がいります。'))return;$('uchi-z').disabled=true;const r=await q({op:'hazusu',tok});$('uchi-z').disabled=false;if(r.s!==200)return alert(TSU);dai=1;ta=0;hs[0].ta=0;nokosu();$('atarashii').hidden=true;tanMiru();$('uchi-t').textContent='外しました。今は、この端末だけです。';$('uchi-h').textContent='－';nokori=0;$('uchi-j').textContent='番号も使えなくしました。もどって、もういちど「端末を足す」を押すと、新しい番号が出ます。';clearInterval(kazoe)};
-$('namae').onclick=async()=>{const n=prompt('新しいニックネーム（10文字まで）\n前のメッセージの名前も変わります。',me);if(n===null||n.trim()===me)return;
+$('namae').onclick=async()=>{const n=await kiku('新しいニックネーム（10文字まで）','前のメッセージの名前も変わります。',me,20);if(n===null||n.trim()===me)return;
  const r=await q({op:'namae',tok,n});if(r.s===200)return mawaru(++ban);
  alert({400:'ニックネームは、1文字から10文字で入れてね。',409:'そのニックネームは、もう使われています。'}[r.s]||TSU)};
 // コピーが止められている画面では、文字をえらんでコピーする

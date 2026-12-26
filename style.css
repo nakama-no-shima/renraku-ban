@@ -132,3 +132,4 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 .kome{display:inline-block;margin-left:12px;font-size:.85rem;font-weight:normal;color:var(--usu)}
 #heya>.gyo{gap:12px}#heya>.gyo+.gyo,#tsukuri+.gyo{margin:14px 0 22px}#heya>.gyo button{margin:0}
 .ai-k{margin:-14px 0 34px;font-size:.85rem;color:var(--usu)}
+.kiku h2{margin-top:0}.kiku input{margin:0}

@@ -11,6 +11,10 @@ const oboeta=()=>{try{const v=JSON.parse(sessionStorage.getItem(KG));if(v&&typeo
 const q=async(op,b={},ms=12000)=>{let r;try{const x=await fetch(API,{method:'POST',body:JSON.stringify({op,key,...b}),signal:AbortSignal.timeout(ms)});r={s:x.status,...await x.json()}}catch{r={s:0}}
  if(r.s===200)oboeru();else if(r.s===401)wasureru();
  $('kan-e').textContent=r.s===200?'':{0:'つながりませんでした。',400:'入れた内容を確かめてください。',404:'見つかりませんでした。もう消えているかもしれません。',503:'預かり所の準備ができていないか、混み合っています。'}[r.s]||'できませんでした（'+r.s+'）。';return r};
+// 文字を1つ入れてもらう。ブラウザの入力の窓（prompt）は、出せない画面があるので使わない。やめたら null
+const kiku=(dai,setsu,ne='',max=40,min=1)=>new Promise(k=>{const d=el('dialog','kiku'),h=el('h2','',dai),f=el('form'),i=el('input'),g=el('div','gyo'),y=el('button','usui','やめる'),o=el('button','','決める');let r=null;
+ i.value=ne;i.required=true;i.maxLength=max;i.minLength=min;i.autocomplete='off';i.setAttribute('autocapitalize','off');i.setAttribute('aria-label',dai);y.type='button';y.onclick=()=>d.close();f.onsubmit=e=>{e.preventDefault();r=i.value;d.close()};
+ d.onclose=()=>{d.remove();k(r)};g.append(y,o);f.append(i,g);d.append(h,...(setsu?[el('p','',setsu)]:[]),f);document.body.append(d);d.showModal();i.focus();i.select()});
 const ji=h=>h===24?'夜12時':h<4?'夜中'+h+'時':h<12?'朝'+h+'時':h===12?'昼12時':h<18?'昼'+(h-12)+'時':'夜'+(h-12)+'時';
 const botan=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=async()=>{b.disabled=true;try{await f()}finally{b.disabled=false}};return b};
 const hiji=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -64,8 +68,8 @@ function kakikomi(){const ms=mieru.ms.filter(m=>!$('komdake').checked||m.kom.len
 for(const x of['sha','fil'])$(x).onchange=async()=>{const on=$(x).checked;$(x).disabled=true;const r=await q('k.'+x,{room,on});$(x).disabled=false;if(r.s!==200)$(x).checked=!on};
 const NAE='合言葉は、8文字から40文字で入れてください。数字だけ、同じ文字だけ、部屋の名前と同じものは使えません。';
 $('na').onchange=async()=>{const on=$('na').checked;$('na').checked=!on;$('na-e').textContent='';if(!on){const r=await q('k.nakiru',{room});if(r.s!==200)return;mieru.na=false;$('na').checked=false;$('na-e').textContent='切りました。もう入っている人は、そのまま使えます。これから入る人は、招待リンクと今の合言葉で入ります。';return}
- const pass=prompt('この部屋の新しい合言葉（8文字以上）\n\nリンクなしで入れるので、当てられにくい言葉にしてください。もう入っている人は、そのまま使えます。');if(pass===null)return;const r=await q('k.pass',{room,pass,na:true});if(r.s===200){mieru.na=true;mieru.ai=pass.normalize('NFKC').trim();aiMiru();$('na').checked=true;$('na-e').textContent='できました。「'+mieru.name+'」と、新しい合言葉を伝えてください。連絡板のリンクを開いて「部屋の名前と合言葉で入る」を押すと入れます。'}else $('na-e').textContent=r.s===400?NAE:'変えられませんでした。'};
-$('pass').onclick=async()=>{const pass=prompt('新しい合言葉（'+(mieru.na?8:4)+'文字以上）\n\nもう入っている人は、そのまま使えます。');if(pass===null)return;const r=await q('k.pass',{room,pass});if(r.s===200){mieru.ai=pass.normalize('NFKC').trim();aiMiru()}$('pass-e').textContent=r.s===200?'合言葉を変えました。これから入る人には、新しい合言葉を伝えてください。':r.s===400?mieru.na?NAE:'合言葉は、4文字から40文字で入れてください。':'変えられませんでした。'};
+ const pass=await kiku('この部屋の新しい合言葉（8文字以上）','リンクなしで入れるので、当てられにくい言葉にしてください。もう入っている人は、そのまま使えます。','',40,8);if(pass===null)return;const r=await q('k.pass',{room,pass,na:true});if(r.s===200){mieru.na=true;mieru.ai=pass.normalize('NFKC').trim();aiMiru();$('na').checked=true;$('na-e').textContent='できました。「'+mieru.name+'」と、新しい合言葉を伝えてください。連絡板のリンクを開いて「部屋の名前と合言葉で入る」を押すと入れます。'}else $('na-e').textContent=r.s===400?NAE:'変えられませんでした。'};
+$('pass').onclick=async()=>{const pass=await kiku('新しい合言葉（'+(mieru.na?8:4)+'文字以上）','もう入っている人は、そのまま使えます。','',40,mieru.na?8:4);if(pass===null)return;const r=await q('k.pass',{room,pass});if(r.s===200){mieru.ai=pass.normalize('NFKC').trim();aiMiru()}$('pass-e').textContent=r.s===200?'合言葉を変えました。これから入る人には、新しい合言葉を伝えてください。':r.s===400?mieru.na?NAE:'合言葉は、4文字から40文字で入れてください。':'変えられませんでした。'};
 // 使える時間。前の預かり所は時間を返さないので、そのときは出さない
 for(let h=0;h<25;h++){if(h<24)$('ake').append(new Option(ji(h),h));if(h)$('shime').append(new Option(ji(h),h))}
 const zutto=()=>{$('jikan-s').hidden=$('zutto').checked;$('jikan-e').textContent=''};
@@ -82,7 +86,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').va
 async function kopi(b,t,moto){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const i=el('textarea');i.value=t;i.readOnly=true;(b.closest('dialog')||document.body).append(i);i.select();try{ok=document.execCommand('copy')}catch{ok=false}i.remove()}
  b.textContent=ok?'コピーしました':'長押しでコピーしてください';setTimeout(()=>{b.textContent=moto},2500)}
 $('bg-t').onclick=()=>$('bg-d').close();
-$('rename').onclick=async()=>{const name=prompt('部屋の新しい名前（20文字まで）',mieru.name);if(name===null)return;const r=await q('k.name',{room,name});if(r.s===400)$('kan-e').textContent='部屋の名前は、1文字から20文字までです。顔文字は、見た目より文字数が多いことがあります。';if(r.s===200){await hiraku(room);await ichiran()}};
+$('rename').onclick=async()=>{const name=await kiku('部屋の新しい名前（20文字まで）','',mieru.name);if(name===null)return;const r=await q('k.name',{room,name});if(r.s===400)$('kan-e').textContent='部屋の名前は、1文字から20文字までです。顔文字は、見た目より文字数が多いことがあります。';if(r.s===200){await hiraku(room);await ichiran()}};
 $('relink').onclick=async()=>{if(!confirm('招待リンクを作り直しますか？\n\n前のリンクは使えなくなります。もう入っている人は、そのまま使えます。'))return;const r=await q('k.link',{room});if(r.s===200)await hiraku(room)};
 $('delroom').onclick=async()=>{if(!confirm('「'+mieru.name+'」を消しますか？\n\nメッセージも全部消えて、元に戻せません。'))return;const r=await q('k.delroom',{room});if(r.s===200){$('heya').hidden=true;room='';await ichiran()}};
 // 前に開いたタブなら、鍵を聞かずに開く
