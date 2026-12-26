@@ -14,17 +14,17 @@
 </head>
 <body>
 <main id="kagi" class="hako"><div class="atama"><button class="modoru usui" type="button">← 連絡板</button><h1>連絡板の管理</h1></div><form id="kagi-f"><label>管理の鍵<input id="key" type="password" autocomplete="current-password" required></label><p id="kagi-e" class="e" role="alert"></p><button>開く</button><p class="usui-ji">このタブを閉じるか、1時間使わないと、また鍵がかかります。</p></form>
-<details><summary>管理の鍵が分からないとき</summary><p>鍵は、預かり所（Cloudflare）を作ったときに決めた、16文字以上の文字です。iPhoneやMacの「パスワード」に、保存されていることがあります。</p><p>見つからなければ、Cloudflareの renraku の「設定」→「変数とシークレット」にある KANRI を、新しい鍵に変えます。部屋や書き込みは消えません。</p></details></main>
+<details><summary>管理の鍵が分からないとき</summary><p>鍵は、預かり所（Cloudflare）を作ったときに決めた、16文字以上の文字です。iPhoneやMacの「パスワード」に、保存されていることがあります。</p><p>見つからなければ、Cloudflareの renraku の「設定」→「変数とシークレット」にある KANRI を、新しい鍵に変えます。部屋やメッセージは消えません。</p></details></main>
 <main id="kan" class="hiroi" hidden>
 <header><button class="modoru usui" type="button">← 連絡板</button><h1>連絡板の管理</h1><button id="toji" class="usui" type="button">鍵をかける</button></header>
 <p id="kan-e" class="e" role="alert"></p>
-<section><h2>部屋<small class="kome">※部屋に入らなくても「書き込み・設定」で読めます</small></h2><ul id="heyas" class="narabi"></ul>
+<section><h2>部屋<small class="kome">※「メッセージ・設定」を押すと、部屋に入らなくても、みんなが送ったメッセージを読めます</small></h2><ul id="heyas" class="narabi"></ul>
 <label class="yoko"><input id="kodomo" type="checkbox">子どもも部屋を作れるようにする（1人3つまで）</label>
 <details id="tsukuru"><summary>新しい部屋を作る</summary><form id="make"><label>部屋の名前（20文字まで）<input id="mname" maxlength="20" required></label><label>合言葉（4文字以上）<input id="mpass" minlength="4" maxlength="40" autocomplete="off" required></label><button>作る</button></form></details></section>
 <section id="heya" hidden>
 <div class="gyo"><h2 id="hn"></h2><button id="rename" class="usui" type="button">名前を変える</button></div>
 <p id="tsukuri" class="usui-ji"></p>
-<div class="gyo"><button id="jibun" type="button">この部屋に入る</button><button id="kaki-b" class="usui" type="button">書き込みを見る</button></div>
+<div class="gyo"><button id="jibun" type="button">この部屋に入る</button><button id="kaki-b" class="usui" type="button">メッセージを見る</button></div>
 <div class="jikan sasou"><h3>さそうときに使うもの</h3><p id="ai" class="ai-g"></p>
 <label>招待リンク<input id="link" readonly></label>
 <div class="gyo"><button id="copy" type="button">リンクをコピー</button><button id="relink" class="usui" type="button">リンクを作り直す</button><button id="pass" class="usui" type="button">合言葉を変える</button></div><p id="pass-e" role="status"></p></div>
@@ -36,12 +36,12 @@
 <button id="jikan-b" type="button">この時間に決める</button><p id="jikan-e" role="status"></p></div>
 <h3 id="hito-h">入っている人</h3><ul id="hito" class="narabi"></ul>
 <details id="deta-d" hidden><summary id="deta-h"></summary><p>まちがえて消した人や出た人は、「戻す」で前の自分に戻れます。</p><ul id="deta" class="narabi"></ul></details>
-<h3 id="kaki-h">書き込み</h3><p class="setsu">部屋に入らなくても、ここで30日前までの分を全部読めます。本人が消したものも残っています。新しい書き込みは、上の「書き込み・設定」をもう一度押すと出ます。</p><label class="yoko"><input id="komdake" type="checkbox">「こまった」だけ見る</label><ol id="kms"></ol>
+<h3 id="kaki-h">メッセージ</h3><p class="setsu">部屋に入らなくても、ここで30日前までの分を全部読めます。本人が消したものも残っています。新しいメッセージは、上の「メッセージ・設定」をもう一度押すと出ます。</p><label class="yoko"><input id="komdake" type="checkbox">「こまった」だけ見る</label><ol id="kms"></ol>
 <button id="delroom" class="kesu" type="button">この部屋を消す</button>
 </section>
 </main>
 <dialog id="jibun-d" aria-labelledby="jibun-h"><h2 id="jibun-h">この中に、もう自分はいますか？</h2><p>自分を選ぶと、人数は増えません。ほかの端末も、そのまま使えます。</p><div id="jibun-l"></div><form id="jibun-f"><label>いないとき：はじめて使うニックネーム（10文字まで）<input id="jibun-n" maxlength="20" autocomplete="off" required></label><p id="jibun-e" class="e" role="alert"></p><button>はじめての人として入る</button></form><button id="jibun-y" class="usui" type="button">やめる</button></dialog>
 <dialog id="bg-d" aria-labelledby="bg-n"><h2 id="bg-n"></h2><div class="bangou"><strong id="bg-h"></strong><button id="bg-c" type="button">番号をコピー</button></div><p>24時間、1回だけ使えます。<b>本人だけに</b>伝えてください。</p><ol class="tejun"><li>本人が連絡板を開く</li><li>「もう入っている人」に、この番号を入れる</li></ol><button id="bg-t" class="usui" type="button">とじる</button></dialog>
-<script src="kanri.js?v=17"></script>
+<script src="kanri.js?v=18"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ const API=location.hostname==='127.0.0.1'?'http://127.0.0.1:8798/':'https://renr
 const MOTO=location.hostname==='127.0.0.1'?new URL('./',location.href).href:API;
 const $=i=>document.getElementById(i),KIROKU='renraku.v2';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-// 入っている部屋の一覧：tok 参加の印、name 部屋の名前、i 招待の印、mita 最後に見た書き込み。先頭が今の部屋
+// 入っている部屋の一覧：tok 参加の印、name 部屋の名前、i 招待の印、mita 最後に見たメッセージ。先頭が今の部屋
 let hs=[];
 const nokosu=()=>{try{localStorage.setItem(KIROKU,JSON.stringify(hs))}catch{}};
 try{const v=JSON.parse(localStorage.getItem(KIROKU)),mae=localStorage.getItem('renraku.v1');
@@ -149,13 +149,13 @@ function kaku(ms,hajimete){
  o.scrollTop=shita?o.scrollHeight:ue;
 }
 async function kesu(b,id){
- if(!confirm('この書き込みを消しますか？\n\nみんなの画面から消えます。管理の画面には「本人が消した」と残ります。'))return;
+ if(!confirm('このメッセージを消しますか？\n\nみんなの画面から消えます。管理の画面には「本人が消した」と残ります。'))return;
  b.disabled=true;const r=await q({op:'kesu',tok,id});
  if(r.s===200||r.s===404){rev=-1;return mawaru(++ban)}
  b.disabled=false;b.textContent='消せませんでした。もういちど';
 }
 async function komatta(b,id){
- if(!confirm('この書き込みに「こまった」の印をつけますか？\n\n大人が管理の画面を見たときに分かります。ほかの友達には見えません。\nいそぐときは、近くの大人に話してね。'))return;
+ if(!confirm('このメッセージに「こまった」の印をつけますか？\n\n大人が管理の画面を見たときに分かります。ほかの友達には見えません。\nいそぐときは、近くの大人に話してね。'))return;
  b.disabled=true;const r=await q({op:'kom',tok,id});
  if(r.s===200){b.textContent='大人に知らせる印をつけました';rev=-1}else{b.disabled=false;b.textContent='つけられませんでした。もういちど'}
 }
@@ -250,7 +250,7 @@ $('home').onclick=async()=>{const r=await q({op:'utsuru',tok});if(r.s!==200)retu
 $('atarashii-b').onclick=()=>{hs[0].ta=ta;nokosu();$('atarashii').hidden=true};
 $('atarashii-m').onclick=()=>$('home').click();
 $('uchi-z').onclick=async()=>{if(!confirm('この端末だけを残して、ほかの端末を全部外しますか？\n\n外した端末で使うには、もういちど番号がいります。'))return;$('uchi-z').disabled=true;const r=await q({op:'hazusu',tok});$('uchi-z').disabled=false;if(r.s!==200)return alert(TSU);dai=1;ta=0;hs[0].ta=0;nokosu();$('atarashii').hidden=true;tanMiru();$('uchi-t').textContent='外しました。今は、この端末だけです。';$('uchi-h').textContent='－';nokori=0;$('uchi-j').textContent='番号も使えなくしました。もどって、もういちど「端末を足す」を押すと、新しい番号が出ます。';clearInterval(kazoe)};
-$('namae').onclick=async()=>{const n=prompt('新しいニックネーム（10文字まで）\n前の書き込みの名前も変わります。',me);if(n===null||n.trim()===me)return;
+$('namae').onclick=async()=>{const n=prompt('新しいニックネーム（10文字まで）\n前のメッセージの名前も変わります。',me);if(n===null||n.trim()===me)return;
  const r=await q({op:'namae',tok,n});if(r.s===200)return mawaru(++ban);
  alert({400:'ニックネームは、1文字から10文字で入れてね。',409:'そのニックネームは、もう使われています。'}[r.s]||TSU)};
 // コピーが止められている画面では、文字をえらんでコピーする
