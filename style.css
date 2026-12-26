@@ -50,7 +50,7 @@ header h1{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;w
 .han{display:flex;gap:6px}.han:empty{display:none}
 .m .han>*{min-width:44px;min-height:36px;padding:2px 9px;background:#fff;border:2px solid var(--sen);border-radius:99px;color:var(--ji);font-size:.95rem;font-weight:bold;line-height:28px;text-align:center;text-decoration:none}
 .m .han>.on{background:var(--ki)}.m .han>button{position:relative}.m .han>button::after{content:"";position:absolute;inset:-6px -3px}
-#st-l{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}#st-l button{padding:4px;background:#fff}#st-l .st{width:100%;max-width:120px;margin:auto}
+#st-l{margin-bottom:12px}#st-k,#st-n{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#st-k{margin-bottom:10px}#st-k button{padding:4px 2px;font-size:.85rem;white-space:nowrap;background:#fff}#st-k [aria-pressed=true]{background:var(--ki)}#st-n button{padding:4px;background:#fff}#st-l .st{width:100%;max-width:120px;margin:auto}
 .shita{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.shita .kazu{margin:0}#st-b{padding:6px 16px;font-size:.9rem;background:var(--ki)}
 #kaku{position:relative;padding:12px var(--yoko) calc(8px + env(safe-area-inset-bottom));background:var(--kami);border-top:2px solid var(--sen)}
 #kaku::before{content:"";pointer-events:none;position:absolute;left:calc(var(--yoko) + 4px);top:-14px;width:27px;height:24px;background:url(dot.svg) center/contain no-repeat}

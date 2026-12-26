@@ -74,7 +74,7 @@ async function mawaru(kai){
  if(!document.hidden)tokei=setTimeout(()=>mawaru(kai),r.s===423?60000:Date.now()-osareta>120000?15000:4000);
 }
 // スタンプは「【スタンプ】ことば」という文字で送り、画面で絵にする
-const ST=['やったー','ありがとう','オッケー','ごめんね','おやすみ','がんばれ','いまいくよ','まってね'],STM='【スタンプ】';
+const ST=['やったー','ありがとう','オッケー','ごめんね','おやすみ','がんばれ','いまいくよ','まってね','りょ','おつかれ','それな','わらった','テストやばい','ねむい','いまむり','たすけて','ゲームしよう','いまオンライン','あと10分','またあした','まぜて','ナイス','もう1かい','ごはんいくね','おはよう','おめでとう','だいすき','ついたよ','かえるね','むかえにきて','なにしてる','おなかすいた'],STM='【スタンプ】',KUMI=['きほん','中学生','ゲーム','毎日'];
 const stE=n=>{const e=el('img','st');e.src='st-'+(n+1)+'.svg';e.alt='スタンプ：'+ST[n];e.width=150;e.height=125;return e};
 const honbun=t=>{const n=t.startsWith(STM)?ST.indexOf(t.slice(STM.length)):-1;return n<0?el('div','b',t):stE(n)};
 // 写真は、画面に見えたときに1枚ずつ取りに行き、開いている間だけ覚えておく
@@ -127,7 +127,9 @@ $('hairu-f').onsubmit=async e=>{e.preventDefault();if(isogashi)return;isogashi=t
 const nagasa=()=>[...$('t').value.trim()].length;
 $('t').oninput=()=>{const n=nagasa();$('kazu').textContent=n;$('kazu').parentNode.classList.toggle('over',n>200)};
 const stTojiru=v=>{$('st-l').hidden=v;$('st-b').setAttribute('aria-expanded',!v);$('st-b').textContent=v?'スタンプ':'とじる'};
-$('st-l').append(...ST.map((s,n)=>{const b=el('button');b.type='button';b.setAttribute('aria-label',s);b.append(stE(n));b.onclick=()=>okuru(STM+s);return b}));
+// スタンプは8個ずつ、4つの組に分けて出す
+const stKumi=k=>{[...$('st-k').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));$('st-n').replaceChildren(...ST.slice(k*8,k*8+8).map((s,i)=>{const b=el('button');b.type='button';b.onclick=()=>okuru(STM+s);b.setAttribute('aria-label',s);b.append(stE(k*8+i));return b}))};
+$('st-k').append(...KUMI.map((x,i)=>{const b=el('button','',x);b.type='button';b.onclick=()=>stKumi(i);return b}));stKumi(0);
 $('st-b').onclick=()=>stTojiru(!$('st-l').hidden);
 // 端末の中で小さくしてから送る。描き直すので、撮った場所などの情報は残らない
 async function chiisaku(f){
