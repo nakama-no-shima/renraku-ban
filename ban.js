@@ -65,7 +65,7 @@ async function hajime(){
  else if(r.s===404)annai('このリンクは使えません','新しい招待リンクを、部屋の人にもらってね。',()=>{kesuHash();hajime()},'番号やほかのリンクで入る');
  else annai('連絡板',TSU,hajime);
 }
-const DETA='もういちど入るときは、使っているほかの端末で「端末を足す」を押して番号を出すか、管理者に「入り直しの番号」を出してもらってね。';
+const DETA='もういちど入るときは、使っているほかの端末で「端末を足す」を押して番号を出すか、連絡板を用意した大人に「入り直しの番号」を出してもらってね。作った人が消した部屋には、もう入れません。';
 // 知らない端末が自分の名前で入ったら気づけるように、新しく足されたら部屋の上に出す。自分がその端末のときは出さない
 let dai=1,ta=0;
 const toki=t=>new Date(t).toLocaleString('ja-JP',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -78,7 +78,7 @@ async function mawaru(kai){
  const r=await q({op:'read',tok,rev});if(kai!==ban)return;
  if(r.s===401){hazusu(tok);if(hs.length)return annai('この部屋からは出ています',DETA,hajime,'ほかの部屋を開く');return annai('部屋から出ています',DETA,hajime,'番号や招待リンクで入る')}
  if(r.s===423){rev=0;yasumi=true;if($('uchi').hidden&&$('heyas').hidden)hs.length>1?annai(...yoru({...r,na:hs[0].name}),()=>$('erabi').onclick(),'ほかの部屋を開く'):annai(...yoru(r),hajime)}
- else if(r.s===200){yasumi=false;tsu=!!r.tsu;tanmatsu(r);$('tsunagi').hidden=true;if(r.ms){$('ban-na').textContent=r.name;me=r.me;$('sha-b').hidden=!r.sha;$('fil-b').hidden=!r.fil;const h=hs[0];h.name=r.name;h.mita=Math.max(h.mita||0,...r.ms.map(m=>m.id));nokosu();const hajimete=!rev;rev=r.rev;if($('uchi').hidden&&$('heyas').hidden)miseru('ban');kaku(r.ms,hajimete);mita()}}
+ else if(r.s===200){yasumi=false;tsu=!!r.tsu;$('heyakeshi').hidden=!r.saku;tanmatsu(r);$('tsunagi').hidden=true;if(r.ms){$('ban-na').textContent=r.name;me=r.me;$('sha-b').hidden=!r.sha;$('fil-b').hidden=!r.fil;const h=hs[0];h.name=r.name;h.mita=Math.max(h.mita||0,...r.ms.map(m=>m.id));nokosu();const hajimete=!rev;rev=r.rev;if($('uchi').hidden&&$('heyas').hidden)miseru('ban');kaku(r.ms,hajimete);mita()}}
  else if(!rev)return annai('連絡板',TSU,()=>hajime());
  else{$('tsunagi').textContent='つながっていません。つなぎ直しています…';$('tsunagi').hidden=false}
  // 2分さわらなければ、見に行く回数を減らす
@@ -216,6 +216,11 @@ $('deru').onclick=async()=>{if(!confirm(dai>1?'この端末だけ、この部屋
  hazusu(t);clearTimeout(tokei);ban++;if(hs.length)return hajime();
  try{await (await todoke())?.unsubscribe()}catch{}
  $('ms').replaceChildren();annai('部屋から出ました','また入るときは、招待リンクを開いてね。',hajime,'番号や招待リンクで入る')};
+$('heyakeshi').onclick=async()=>{const t=tok;if(!confirm('「'+$('ban-na').textContent+'」を消しますか？\n\n入っている人みんなが使えなくなり、メッセージも見られなくなります。\n消すと、新しい部屋をまた1つ作れます。\n\nこの部屋だけ消えます。ほかの部屋は、そのままです。'))return;
+ const r=await q({op:'heyakeshi',tok:t});if(r.s===423)return alert(yoru(r)[1]);if(r.s!==200)return alert(TSU);
+ hazusu(t);clearTimeout(tokei);ban++;if(hs.length){alert('部屋を消しました。');return hajime()}
+ try{await (await todoke())?.unsubscribe()}catch{}
+ $('ms').replaceChildren();annai('部屋を消しました','ほかの部屋に入るときは、招待リンクを開いてね。',hajime,'番号や招待リンクで入る')};
 for(const x of['pointerdown','keydown'])addEventListener(x,()=>{osareta=Date.now()});
 document.addEventListener('visibilitychange',()=>{clearTimeout(tokei);if(!document.hidden&&tok){mita();hokaMiru();osareta=Date.now();mawaru(++ban)}});
 addEventListener('hashchange',()=>{if(shoutai())hajime()});
@@ -256,13 +261,13 @@ $('namae').onclick=async()=>{const n=prompt('新しいニックネーム（10文
 // コピーが止められている画面では、文字をえらんでコピーする
 async function kopi(b,t,moto){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const i=el('textarea');i.value=t;i.readOnly=true;(b.closest('dialog')||document.body).append(i);i.select();try{ok=document.execCommand('copy')}catch{ok=false}i.remove()}
  b.textContent=ok?'コピーしました':'コピーできませんでした。長押しでコピーしてね';setTimeout(()=>{b.textContent=moto},2500)}
-const sasouE=(i,p)=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、管理者に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-d').showModal()};
+const sasouE=(i,p,r={})=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、'+(r.saku?'部屋を作った「'+r.saku+'」か、':'')+'連絡板を用意した大人に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-d').showModal()};
 $('sasou-t').onclick=()=>$('sasou-d').close();
-$('sasou').onclick=async()=>{const t=tok,r=await q({op:'sasou',tok:t});if(t!==tok)return;if(r.s===200)return sasouE(r.i);if(r.s===401||r.s===423)return mawaru(++ban);alert(TSU)};
+$('sasou').onclick=async()=>{const t=tok,r=await q({op:'sasou',tok:t});if(t!==tok)return;if(r.s===200)return sasouE(r.i,r.p,r);if(r.s===401||r.s===423)return mawaru(++ban);alert(TSU)};
 $('tsuku-f').onsubmit=async e=>{e.preventDefault();if(isogashi)return;isogashi=true;const b=$('tsuku-f').querySelector('button'),p=$('tsuku-p').value;b.disabled=true;$('tsuku-e').textContent='';
  const r=await q({op:'tsuku',tok,name:$('tsuku-n').value,pass:p});isogashi=false;b.disabled=false;
  if(r.s===200){$('tsuku-f').reset();$('tsuku').open=false;await haitta(r.tok,r.i);return sasouE(r.i,p.trim())}
- $('tsuku-e').textContent={400:'名前は1文字から20文字、合言葉は4文字以上で入れてね。',401:'今の部屋から出ています。もどって、ほかの部屋を開いてね。',403:'今は、管理者だけが部屋を作れます。',409:'部屋を作れるのは、1人3つまでです。',410:'部屋がいっぱいです。管理者に聞いてね。',423:yoru(r)[1]}[r.s]||TSU};
+ $('tsuku-e').textContent={400:'名前は1文字から20文字、合言葉は4文字以上で入れてね。',401:'今の部屋から出ています。もどって、ほかの部屋を開いてね。',403:'今は、管理者だけが部屋を作れます。',409:'部屋を作れるのは、1人3つまでです。自分で作った部屋を開いて「この部屋を消す」を押すと、また作れます。',410:'部屋がいっぱいです。連絡板を用意した大人に聞いてね。',423:yoru(r)[1]}[r.s]||TSU};
 const modoru=()=>{if(!yasumi)return miseru('ban');miseru('annai');hajime()};
 $('uchi-b').onclick=modoru;
 // 名前の横の「もどる」は、下の「もどる」と同じ動き
