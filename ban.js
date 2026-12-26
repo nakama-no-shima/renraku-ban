@@ -93,17 +93,20 @@ const PIC=new Map();
 const toru=async(e,id,t)=>{if(!PIC.has(id)){const r=await q({op:'pic',tok:t,id},30000);if(r.s!==200){e.classList.add('dame');e.textContent='写真を開けませんでした。押すと、もういちど開きます';return}PIC.set(id,'data:image/jpeg;base64,'+r.d);if(PIC.size>40)PIC.delete(PIC.keys().next().value)}
  const i=el('img');i.src=PIC.get(id);i.alt='写真';e.classList.remove('dame');e.replaceChildren(i)};
 const mihari=new IntersectionObserver(x=>{for(const v of x)if(v.isIntersecting){mihari.unobserve(v.target);v.target.toru()}},{rootMargin:'200px'});
+// iPhoneやiPadは、共有の画面の「画像を保存」から写真アプリに入れる。ほかの端末は、そのまま保存する
+const IOS=navigator.standalone!==undefined&&!!navigator.canShare;
+const hozonP=id=>{const d=PIC.get(id);if(d)hozon(kaeru(d.slice(d.indexOf(',')+1)),'renraku-'+id+'.jpg','image/jpeg',IOS)};
 const picE=id=>{const e=el('button','pic','写真'),t=tok;e.type='button';e.setAttribute('aria-label','写真を大きく見る');e.toru=()=>toru(e,id,t);
- e.onclick=()=>{if(!PIC.has(id))return e.toru();$('miru-e').src=PIC.get(id);$('miru-d').showModal()};if(PIC.has(id))e.toru();else mihari.observe(e);return e};
+ e.onclick=()=>{if(!PIC.has(id))return e.toru();$('miru-e').src=PIC.get(id);$('miru-s').textContent=IOS?'次の画面で「画像を保存」を押すと、「写真」アプリに入ります。':'';$('miru-h').onclick=()=>{hozonP(id);if(!IOS)$('miru-s').textContent='保存しました。「ダウンロード」の中にあります。'};$('miru-d').showModal()};if(PIC.has(id))e.toru();else mihari.observe(e);return e};
 // ファイルは切れはしに分けて送り、受け取る人の端末でつなぐ。画面の中では開かず、保存だけにする
 const STF='【ファイル】',KIRE=740000,FMAX=10*1024*1024,ABUNAI=/\.(exe|com|scr|bat|cmd|ps1|vbs|vbe|js|jse|wsf|hta|msi|msix|lnk|reg|jar|app|dmg|pkg|command|sh|apk|iso|xhtml|svg)$/i,UGOKU=/\.html?$/i;
 const okisa=n=>n<1024?n+'バイト':n<1048576?Math.round(n/1024)+'KB':(n/1048576).toFixed(1)+'MB';
 const fna=s=>{const t=[...s.replace(/[\/\\:*?"<>|\n]/g,'_').replace(/[. ]+$/,'')];return t.length>80?t.slice(0,60).join('')+'…'+t.slice(-15).join(''):t.join('')||'ファイル'};
 const fmoji=t=>{const[n,o]=t.startsWith(STF)?t.slice(STF.length).split('\n'):['ファイル',''];return{n:fna(n),o:o||''}};
 const FIL=new Map();
-const hozon=(b,n)=>{const f=new File([b],n,{type:'application/octet-stream'}),g=()=>{const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+const hozon=(b,n,k='application/octet-stream',kyoyu=APURI)=>{const f=new File([b],n,{type:k}),g=()=>{const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
  // ホーム画面のアイコンから開いたiPhoneなどは、共有の画面から保存する
- if(APURI&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')g()});else g()};
+ if(kyoyu&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')g()});else g()};
 function filE(m){
  const t=tok,{n,o}=fmoji(m.t),e=el('button','fil'),j=el('span','fil-j');e.type='button';e.append(el('strong','',n),el('span','',o),j);
  const x=FIL.get(m.id)||{j:'押すと保存できます'};FIL.set(m.id,x);x.e=j;j.textContent=x.j;
@@ -140,6 +143,7 @@ function kaku(ms,hajimete){
   li.append(el('div','u',(m.mine?'':m.n+'　')+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})),m.pic?picE(m.id):m.t==='【写真】'?el('div','b','（古い写真は消えました）'):m.fil?filE(m):m.t.startsWith(STF)?el('div','b','（古いファイルは消えました）'):honbun(m.t));const a=el('div','ato');li.append(a);if(m.han)a.append(hanno(m));
   if(!m.mine){const b=el('button','',m.kom?'大人に知らせる印をつけました':'こまった');b.type='button';b.disabled=m.kom;b.onclick=()=>komatta(b,m.id);a.append(b)}
   else{const b=el('button','','消す');b.type='button';b.onclick=()=>kesu(b,m.id);a.append(b)}
+  if(m.pic){const b=el('button','ho','保存');b.type='button';b.setAttribute('aria-label','写真を保存する');b.onclick=()=>li.querySelector('.pic').click();a.append(b)}
   r.push(li);return r}));
  if(!ms.length)o.append(el('li','kara','まだメッセージはありません'));
  o.scrollTop=shita?o.scrollHeight:ue;
@@ -272,6 +276,11 @@ const ireru=(f,inp,er)=>{$(f).onsubmit=async e=>{e.preventDefault();const b=$(f)
  b.disabled=true;const r=await q({op:'tsuita',h,toks:hs.map(x=>x.tok)});b.disabled=false;
  if(r.s===200){$(inp).value='';sasoi='';const x=hs.find(x=>x.tok===r.tok);if(x){erabu(x);miseru('annai');kesuHash();return hajime()}return haitta(r.tok)}
  $(er).textContent={404:'番号がちがうか、もう使えない番号です。新しい番号を出してもらってね。',423:yoru(r)[1],429:'まちがいが続いたので、10分たってから ためしてね。'}[r.s]||TSU}};
+for(const b of document.querySelectorAll('.na-b'))b.onclick=()=>{$('na-f').reset();$('na-e').textContent='';$('na-d').showModal()};
+$('na-y').onclick=()=>$('na-d').close();
+$('na-f').onsubmit=async e=>{e.preventDefault();const b=$('na-f').querySelector('button');b.disabled=true;$('na-e').textContent='';const r=await q({op:'nahairu',na:$('na-n').value,p:$('na-p').value,n:$('na-i').value,toks:hs.map(x=>x.tok)});b.disabled=false;
+ if(r.s===200){$('na-d').close();sasoi='';const x=hs.find(x=>x.tok===r.tok);if(x){erabu(x);miseru('annai');kesuHash();return hajime()}return haitta(r.tok,r.i)}
+ $('na-e').textContent={400:'部屋の名前と合言葉を入れてね。ニックネームは10文字までです。',403:'入れませんでした。部屋の名前か合言葉がちがうか、この入り方を使えない部屋です。招待リンクなら入れます。',409:'そのニックネームは、もう使われています。それが自分なら、使っている端末で「端末を足す」を押して、番号で入ってね。',410:'部屋がいっぱいです（10人まで）。',423:'今はお休みの時間です。',429:'まちがいが多いので、少しお休み中です。10分たってから試すか、招待リンクで入ってね。'}[r.s]||TSU};
 ireru('bango-f','bg','bango-e');ireru('shotai-f','sl','shotai-e');ireru('fuyasu','fu','fu-e');
 const ichiran=()=>$('heya-l').replaceChildren(...hs.map((h,n)=>{const li=el('li'),b=el('button',n?'usui':'',h.name||'部屋');b.type='button';if(!n)b.append(el('span','ima','今の部屋'));else if(h.atara)b.append(el('span','kazu-maru',h.atara));b.onclick=()=>{if(!n)return modoru();erabu(h);miseru('annai');hajime()};li.append(b);return li}));
 $('erabi').onclick=async()=>{ichiran();$('tsuku').hidden=!tsu;$('tsuku-e').textContent='';$('fu-e').textContent='';miseru('heyas');await hokaMiru();if(!$('heyas').hidden)ichiran()};

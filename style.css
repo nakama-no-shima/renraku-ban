@@ -120,3 +120,9 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 .tejun li button{display:block}.hako .tejun li button{margin-top:8px}.tanmatsu{margin-top:28px}.tanmatsu h2{margin:0}.tanmatsu p{margin:8px 0 0;font-size:.95rem}
 #atarashii button{margin:6px 4px 2px;padding:4px 14px;font-size:.85rem;min-height:40px}#atarashii span{display:block;font-weight:bold}
 #jibun-l{display:flex;flex-direction:column;gap:10px;margin:12px 0}#jibun-l button{white-space:normal;overflow-wrap:anywhere}#jibun-f button,#jibun-y,#bg-c,#bg-t{width:100%}#jibun-y{margin-top:14px}#jibun-f{border-top:2px dotted #bdb5a4}
+#miru-s{margin:0 0 4px;font-size:.9rem;text-align:center}#miru-s:empty{display:none}#miru-d .gyo{margin-top:12px}#miru-e{max-height:62dvh}
+#deru{display:block;margin:-14px 0 28px;padding:6px 14px;font-size:.9rem}
+/* 部屋の上のボタンは、どのスマホでも必ず1行 */
+@media(max-width:480px){#ban .botans{width:100%;flex-wrap:nowrap;gap:6px}#ban .botans button{flex:1 1 auto;padding:6px 2px;font-size:clamp(.68rem,3.3vw,.8rem);white-space:nowrap}}
+.m .pic+.ato{flex-wrap:nowrap;gap:0 2px}.m .pic+.ato button:not(.han button){padding:4px 6px;white-space:nowrap}
+#fuyasu .na-b,#shotai-f .na-b,#na-y{margin-top:12px}#na-f button{width:100%}#na-e:empty{display:none}
