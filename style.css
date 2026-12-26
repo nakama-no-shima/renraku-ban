@@ -113,7 +113,7 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 .usui-ji{margin:0;font-size:.85rem;font-weight:normal;color:var(--usu)}.usui-ji:empty,#pass-e:empty{display:none}
 .futatsu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.futatsu button{padding:6px 14px;font-size:.9rem}
 .narabi li>div:first-child{min-width:0;overflow-wrap:anywhere}.bg strong{font-size:1.6rem;font-variant-numeric:tabular-nums}
-.yoko.sha+.yoko.sha{margin-top:10px}#jibun{margin:12px 0}#kms .b+button,#kms .kom+button{margin-top:6px}
+.yoko.sha+.yoko.sha{margin-top:10px}#kms .b+button,#kms .kom+button{margin-top:6px}
 
 /* 端末を足す */
 .shirushi{display:inline-block;margin:0 6px;padding:0 10px;background:var(--mizu);border:2px solid var(--sen);border-radius:10px;font-size:.9rem;white-space:nowrap}
@@ -130,3 +130,4 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 .sasou .ai-g{margin:0 0 12px;font-size:1.15rem}.settei{margin:22px 0 4px}
 .setsu{margin:4px 0 14px;font-size:.92rem}
 .kome{display:inline-block;margin-left:12px;font-size:.85rem;font-weight:normal;color:var(--usu)}
+#heya>.gyo{gap:12px}#heya>.gyo+.gyo,#tsukuri+.gyo{margin:14px 0 22px}#heya>.gyo button{margin:0}
