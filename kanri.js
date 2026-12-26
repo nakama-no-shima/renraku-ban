@@ -41,8 +41,9 @@ function haitta(r){
  try{localStorage.setItem(HS,JSON.stringify([h,...hs.filter(x=>x!==h)]))}catch{$('jibun-d').close();$('kan-e').textContent='この画面では記録を残せないので、入れません。';return}
  location.href='./'}
 $('jibun').onclick=()=>hairu(room);
+$('kaki-b').onclick=()=>$('kaki-h').scrollIntoView({behavior:'smooth',block:'start'});
 $('toji').onclick=()=>{wasureru();location.reload()};
-function heyas({rooms:rs,kodomo}){$('kodomo').parentNode.hidden=kodomo===undefined;$('kodomo').checked=!!kodomo;if(!rs.length)$('tsukuru').open=true;$('heyas').replaceChildren(...rs.map(r=>{const li=el('li'),d=el('div','',r.name+'（'+r.nin+'人）');if(r.kom)d.append(el('div','kom','こまった '+r.kom+'件'));if(r.tsukuri)d.append(el('div','usui-ji','作った人：'+r.tsukuri));const g=el('div','futatsu');li.append(d,g);g.append(botan('入る','',()=>hairu(r.id)),botan('見る','usui',async()=>{await hiraku(r.id);if(room===r.id)$('heya').scrollIntoView({behavior:'smooth',block:'start'})}));return li}))}
+function heyas({rooms:rs,kodomo}){$('kodomo').parentNode.hidden=kodomo===undefined;$('kodomo').checked=!!kodomo;if(!rs.length)$('tsukuru').open=true;$('heyas').replaceChildren(...rs.map(r=>{const li=el('li'),d=el('div','',r.name+'（'+r.nin+'人）');if(r.kom)d.append(el('div','kom','こまった '+r.kom+'件'));if(r.tsukuri)d.append(el('div','usui-ji','作った人：'+r.tsukuri));const g=el('div','futatsu');li.append(d,g);g.append(botan('入る','',()=>hairu(r.id)),botan('書き込み・設定','usui',async()=>{await hiraku(r.id);if(room===r.id)$('heya').scrollIntoView({behavior:'smooth',block:'start'})}));return li}))}
 const ichiran=async()=>{const r=await q('k.rooms');if(r.s===200)heyas(r)};
 $('kodomo').onchange=async()=>{const on=$('kodomo').checked;$('kodomo').disabled=true;const r=await q('k.kodomo',{on});$('kodomo').disabled=false;if(r.s!==200)$('kodomo').checked=!on};
 let ireta;
