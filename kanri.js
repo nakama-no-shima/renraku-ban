@@ -2,16 +2,26 @@
 const API=location.hostname==='127.0.0.1'?'http://127.0.0.1:8798/':'https://renraku.nakama-no-shima.workers.dev/';
 const MOTO=location.hostname==='127.0.0.1'?new URL('./',location.href).href:API;
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-let key='',room='',mieru=null; // 鍵は画面を閉じると消える
+let key='',room='',mieru=null;
+// 鍵はこのタブの中だけに置く。タブを閉じるか、1時間さわらないか、「鍵をかける」で消える
+const KG='renraku.kagi',JIKAN=36e5;let saigo=0;
+const oboeru=()=>{saigo=Date.now();try{sessionStorage.setItem(KG,JSON.stringify({k:key,t:saigo}))}catch{}};
+const wasureru=()=>{try{sessionStorage.removeItem(KG)}catch{}};
+const oboeta=()=>{try{const v=JSON.parse(sessionStorage.getItem(KG));if(v&&typeof v.k==='string'&&Date.now()-v.t<JIKAN)return v.k}catch{}wasureru();return''};
 const q=async(op,b={},ms=12000)=>{let r;try{const x=await fetch(API,{method:'POST',body:JSON.stringify({op,key,...b}),signal:AbortSignal.timeout(ms)});r={s:x.status,...await x.json()}}catch{r={s:0}}
+ if(r.s===200)oboeru();else if(r.s===401)wasureru();
  $('kan-e').textContent=r.s===200?'':{0:'つながりませんでした。',400:'入れた内容を確かめてください。',404:'見つかりませんでした。もう消えているかもしれません。',503:'預かり所の準備ができていないか、混み合っています。'}[r.s]||'できませんでした（'+r.s+'）。';return r};
 const ji=h=>h===24?'夜12時':h<4?'夜中'+h+'時':h<12?'朝'+h+'時':h===12?'昼12時':h<18?'昼'+(h-12)+'時':'夜'+(h-12)+'時';
 const botan=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=async()=>{b.disabled=true;try{await f()}finally{b.disabled=false}};return b};
 const hiji=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 
-$('kagi-f').onsubmit=async e=>{e.preventDefault();key=$('key').value;const r=await q('k.rooms');
+async function akeru(k){key=k;const r=await q('k.rooms');
  if(r.s!==200){$('kagi-e').textContent=r.s===401?'鍵がちがいます。':$('kan-e').textContent;key='';return}
- $('key').value='';$('kagi-e').textContent='';$('kagi').hidden=true;$('kan').hidden=false;try{localStorage.setItem('renraku.kan','1')}catch{}heyas(r)};
+ $('key').value='';$('kagi-e').textContent='';$('kagi').hidden=true;$('kan').hidden=false;try{localStorage.setItem('renraku.kan','1')}catch{}heyas(r)}
+$('kagi-f').onsubmit=e=>{e.preventDefault();return akeru($('key').value)};
+// 開いたままで1時間たったら、鍵をかける
+const kireta=()=>{if(key&&saigo&&Date.now()-saigo>=JIKAN){wasureru();location.reload()}};
+setInterval(kireta,6e4);addEventListener('visibilitychange',kireta);addEventListener('pageshow',e=>{if(e.persisted)kireta()});
 // この端末で入っている部屋。連絡板の画面と同じ記録を使う
 const HS='renraku.v2',yomu=()=>{try{const v=JSON.parse(localStorage.getItem(HS));return Array.isArray(v)?v.filter(h=>h&&typeof h.tok==='string'):[]}catch{return[]}};
 // どの部屋にも入っていなければ、もどる先が無いので出さない
@@ -31,7 +41,7 @@ function haitta(r){
  try{localStorage.setItem(HS,JSON.stringify([h,...hs.filter(x=>x!==h)]))}catch{$('jibun-d').close();$('kan-e').textContent='この画面では記録を残せないので、入れません。';return}
  location.href='./'}
 $('jibun').onclick=()=>hairu(room);
-$('toji').onclick=()=>location.reload();
+$('toji').onclick=()=>{wasureru();location.reload()};
 function heyas({rooms:rs,kodomo}){$('kodomo').parentNode.hidden=kodomo===undefined;$('kodomo').checked=!!kodomo;if(!rs.length)$('tsukuru').open=true;$('heyas').replaceChildren(...rs.map(r=>{const li=el('li'),d=el('div','',r.name+'（'+r.nin+'人）');if(r.kom)d.append(el('div','kom','こまった '+r.kom+'件'));if(r.tsukuri)d.append(el('div','usui-ji','作った人：'+r.tsukuri));const g=el('div','futatsu');li.append(d,g);g.append(botan('入る','',()=>hairu(r.id)),botan('見る','usui',async()=>{await hiraku(r.id);if(room===r.id)$('heya').scrollIntoView({behavior:'smooth',block:'start'})}));return li}))}
 const ichiran=async()=>{const r=await q('k.rooms');if(r.s===200)heyas(r)};
 $('kodomo').onchange=async()=>{const on=$('kodomo').checked;$('kodomo').disabled=true;const r=await q('k.kodomo',{on});$('kodomo').disabled=false;if(r.s!==200)$('kodomo').checked=!on};
@@ -67,3 +77,5 @@ $('bg-t').onclick=()=>$('bg-d').close();
 $('rename').onclick=async()=>{const name=prompt('部屋の新しい名前（20文字まで）',mieru.name);if(name===null)return;const r=await q('k.name',{room,name});if(r.s===400)$('kan-e').textContent='部屋の名前は、1文字から20文字までです。顔文字は、見た目より文字数が多いことがあります。';if(r.s===200){await hiraku(room);await ichiran()}};
 $('relink').onclick=async()=>{if(!confirm('招待リンクを作り直しますか？\n\n前のリンクは使えなくなります。もう入っている人は、そのまま使えます。'))return;const r=await q('k.link',{room});if(r.s===200)await hiraku(room)};
 $('delroom').onclick=async()=>{if(!confirm('「'+mieru.name+'」を消しますか？\n\n書き込みも全部消えて、元に戻せません。'))return;const r=await q('k.delroom',{room});if(r.s===200){$('heya').hidden=true;room='';await ichiran()}};
+// 前に開いたタブなら、鍵を聞かずに開く
+{const k=oboeta();if(k)akeru(k)}
