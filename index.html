@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src https://renraku.nakama-no-shima.workers.dev http://127.0.0.1:8798;font-src 'self';img-src 'self' data: blob:;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="theme-color" content="#fffdf0">
 <title>連絡板</title>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <link rel="manifest" href="manifest.json?v=3">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
@@ -31,6 +31,7 @@
 <main id="heyas" class="hako" hidden>
 <div class="atama"><button class="modoru usui" type="button" data-b="heyas-b">← もどる</button><h1>部屋をえらぶ</h1></div>
 <ul id="heya-l"></ul>
+<p class="ai-k">※合言葉を忘れたときは、部屋を開いて「招待する」を押してね。</p>
 <div class="deru-g"><button id="deru" class="kesu" type="button">今の部屋から出る</button><button id="heyakeshi" class="kesu" type="button" hidden>この部屋を消す</button></div>
 <form id="fuyasu"><label>招待された部屋に入る<input id="fu" autocomplete="off" autocapitalize="off" placeholder="招待リンクか、8けたの番号" required></label><p id="fu-e" class="e" role="alert"></p><button>入る</button><button class="usui na-b" type="button">部屋の名前と合言葉で入る</button></form>
 <details id="tsuku" class="ori" hidden><summary>新しい部屋を作る</summary><form id="tsuku-f"><p>作った人が、いちばん先に入ります。使える時間は、今の部屋と同じです。管理人も、部屋とメッセージを見られます。合言葉は、作った人なら、あとから「招待する」で見られます。</p><label>部屋の名前（20文字まで）<input id="tsuku-n" maxlength="40" autocomplete="off" required></label><label>合言葉（4文字以上）<input id="tsuku-p" minlength="4" maxlength="40" autocomplete="off" autocapitalize="off" required></label><p id="tsuku-e" class="e" role="alert"></p><button>作る</button></form></details>
