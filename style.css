@@ -127,3 +127,4 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 .m .pic+.ato{flex-wrap:nowrap;gap:0 2px}.m .pic+.ato button:not(.han button){padding:4px 6px;white-space:nowrap}
 #fuyasu .na-b,#shotai-f .na-b,#na-y{margin-top:12px}#na-f button{width:100%}#na-e:empty{display:none}
 .ai-g{margin:14px 0;font-weight:bold;overflow-wrap:anywhere}
+.sasou .ai-g{margin:0 0 12px;font-size:1.15rem}.settei{margin:22px 0 4px}
