@@ -10,29 +10,32 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-title" content="連絡板の管理">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <main id="kagi" class="hako"><div class="atama"><button class="modoru usui" type="button">← 連絡板</button><h1>連絡板の管理</h1></div><form id="kagi-f"><label>管理の鍵<input id="key" type="password" autocomplete="current-password" required></label><p id="kagi-e" class="e" role="alert"></p><button>開く</button></form>
 <details><summary>管理の鍵が分からないとき</summary><p>鍵は、預かり所（Cloudflare）を作ったときに決めた、16文字以上の文字です。iPhoneやMacの「パスワード」に、保存されていることがあります。</p><p>見つからなければ、Cloudflareの renraku の「設定」→「変数とシークレット」にある KANRI を、新しい鍵に変えます。部屋や書き込みは消えません。</p></details></main>
 <main id="kan" class="hiroi" hidden>
-<header><button class="modoru usui" type="button">← 連絡板</button><h1>連絡板の管理</h1><button id="toji" class="usui" type="button">閉じる</button></header>
+<header><button class="modoru usui" type="button">← 連絡板</button><h1>連絡板の管理</h1><button id="toji" class="usui" type="button">鍵をかける</button></header>
 <p id="kan-e" class="e" role="alert"></p>
 <section><h2>部屋</h2><ul id="heyas" class="narabi"></ul>
+<label class="yoko"><input id="kodomo" type="checkbox">子どもも部屋を作れるようにする（1人3つまで）</label>
 <details id="tsukuru"><summary>新しい部屋を作る</summary><form id="make"><label>部屋の名前（20文字まで）<input id="mname" maxlength="20" required></label><label>合言葉（4文字以上）<input id="mpass" minlength="4" maxlength="40" autocomplete="off" required></label><button>作る</button></form></details></section>
 <section id="heya" hidden>
 <div class="gyo"><h2 id="hn"></h2><button id="rename" class="usui" type="button">名前を変える</button></div>
-<label class="yoko sha"><input id="sha" type="checkbox">写真とファイルを送れるようにする</label>
+<p id="tsukuri" class="usui-ji"></p>
+<button id="jibun" type="button">この部屋に入る</button>
+<label class="yoko sha"><input id="sha" type="checkbox">写真を送れるようにする</label><label class="yoko sha"><input id="fil" type="checkbox">ファイルを送れるようにする</label>
 <div id="jikan" class="jikan"><h3>使える時間</h3><label class="yoko"><input id="zutto" type="checkbox">1日中使えるようにする</label>
 <div id="jikan-s" class="gyo"><label>はじまり<select id="ake"></select></label><label>おわり<select id="shime"></select></label></div>
 <button id="jikan-b" type="button">この時間に決める</button><p id="jikan-e" role="status"></p></div>
 <label>招待リンク<input id="link" readonly></label>
-<div class="gyo"><button id="copy" type="button">リンクをコピー</button><button id="relink" class="usui" type="button">リンクを作り直す</button><button id="jibun" class="usui" type="button">自分もこの部屋に入る</button></div>
-<h3>入っている人</h3><ul id="hito" class="narabi"></ul>
+<div class="gyo"><button id="copy" type="button">リンクをコピー</button><button id="relink" class="usui" type="button">リンクを作り直す</button><button id="pass" class="usui" type="button">合言葉を変える</button></div><p id="pass-e" role="status"></p>
+<h3 id="hito-h">入っている人</h3><ul id="hito" class="narabi"></ul>
 <h3>書き込み</h3><label class="yoko"><input id="komdake" type="checkbox">「こまった」だけ見る</label><ol id="kms"></ol>
 <button id="delroom" class="kesu" type="button">この部屋を消す</button>
 </section>
 </main>
-<script src="kanri.js?v=10"></script>
+<script src="kanri.js?v=11"></script>
 </body>
 </html>
