@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-title" content="連絡板の管理">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <main id="kagi" class="hako"><div class="atama"><button class="modoru usui" type="button">← 連絡板</button><h1>連絡板の管理</h1></div><form id="kagi-f"><label>管理の鍵<input id="key" type="password" autocomplete="current-password" required></label><p id="kagi-e" class="e" role="alert"></p><button>開く</button><p class="usui-ji">このタブを閉じるか、1時間使わないと、また鍵がかかります。</p></form>
@@ -31,6 +31,7 @@
 <div id="jikan-s" class="gyo"><label>はじまり<select id="ake"></select></label><label>おわり<select id="shime"></select></label></div>
 <button id="jikan-b" type="button">この時間に決める</button><p id="jikan-e" role="status"></p></div>
 <label>招待リンク<input id="link" readonly></label>
+<p id="ai" class="ai-g"></p>
 <div class="gyo"><button id="copy" type="button">リンクをコピー</button><button id="relink" class="usui" type="button">リンクを作り直す</button><button id="pass" class="usui" type="button">合言葉を変える</button></div><p id="pass-e" role="status"></p>
 <h3 id="hito-h">入っている人</h3><ul id="hito" class="narabi"></ul>
 <h3>書き込み</h3><label class="yoko"><input id="komdake" type="checkbox">「こまった」だけ見る</label><ol id="kms"></ol>
@@ -39,6 +40,6 @@
 </main>
 <dialog id="jibun-d" aria-labelledby="jibun-h"><h2 id="jibun-h">この中に、もう自分はいますか？</h2><p>自分を選ぶと、人数は増えません。ほかの端末も、そのまま使えます。</p><div id="jibun-l"></div><form id="jibun-f"><label>いないとき：はじめて使うニックネーム（10文字まで）<input id="jibun-n" maxlength="20" autocomplete="off" required></label><p id="jibun-e" class="e" role="alert"></p><button>はじめての人として入る</button></form><button id="jibun-y" class="usui" type="button">やめる</button></dialog>
 <dialog id="bg-d" aria-labelledby="bg-n"><h2 id="bg-n"></h2><div class="bangou"><strong id="bg-h"></strong><button id="bg-c" type="button">番号をコピー</button></div><p>24時間、1回だけ使えます。<b>本人だけに</b>伝えてください。</p><ol class="tejun"><li>本人が連絡板を開く</li><li>「もう入っている人」に、この番号を入れる</li></ol><button id="bg-t" class="usui" type="button">とじる</button></dialog>
-<script src="kanri.js?v=14"></script>
+<script src="kanri.js?v=15"></script>
 </body>
 </html>

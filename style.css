@@ -126,3 +126,4 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 @media(max-width:480px){#ban .botans{width:100%;flex-wrap:nowrap;gap:6px}#ban .botans button{flex:1 1 auto;padding:6px 2px;font-size:clamp(.68rem,3.3vw,.8rem);white-space:nowrap}}
 .m .pic+.ato{flex-wrap:nowrap;gap:0 2px}.m .pic+.ato button:not(.han button){padding:4px 6px;white-space:nowrap}
 #fuyasu .na-b,#shotai-f .na-b,#na-y{margin-top:12px}#na-f button{width:100%}#na-e:empty{display:none}
+.ai-g{margin:14px 0;font-weight:bold;overflow-wrap:anywhere}

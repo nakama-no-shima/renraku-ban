@@ -143,7 +143,7 @@ function kaku(ms,hajimete){
   li.append(el('div','u',(m.mine?'':m.n+'　')+d.toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})),m.pic?picE(m.id):m.t==='【写真】'?el('div','b','（古い写真は消えました）'):m.fil?filE(m):m.t.startsWith(STF)?el('div','b','（古いファイルは消えました）'):honbun(m.t));const a=el('div','ato');li.append(a);if(m.han)a.append(hanno(m));
   if(!m.mine){const b=el('button','',m.kom?'大人に知らせる印をつけました':'こまった');b.type='button';b.disabled=m.kom;b.onclick=()=>komatta(b,m.id);a.append(b)}
   else{const b=el('button','','消す');b.type='button';b.onclick=()=>kesu(b,m.id);a.append(b)}
-  if(m.pic){const b=el('button','ho','保存');b.type='button';b.setAttribute('aria-label','写真を保存する');b.onclick=()=>li.querySelector('.pic').click();a.append(b)}
+  if(m.pic){const b=el('button','ho','保存');b.type='button';b.setAttribute('aria-label','写真を保存する');b.onclick=()=>{if(!PIC.has(m.id))return li.querySelector('.pic').click();hozonP(m.id);if(!IOS){b.textContent='保存しました';setTimeout(()=>{b.textContent='保存'},2500)}};a.append(b)}
   r.push(li);return r}));
  if(!ms.length)o.append(el('li','kara','まだメッセージはありません'));
  o.scrollTop=shita?o.scrollHeight:ue;
