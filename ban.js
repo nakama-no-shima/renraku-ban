@@ -91,7 +91,16 @@ async function mawaru(kai){
 // スタンプは「【スタンプ】ことば」という文字で送り、画面で絵にする
 const ST=['やったー','ありがとう','オッケー','ごめんね','おやすみ','がんばれ','いまいくよ','まってね','りょ','おつかれ','それな','わらった','テストやばい','ねむい','いまむり','たすけて','ゲームしよう','いまオンライン','あと10分','またあした','まぜて','ナイス','もう1かい','ごはんいくね','おはよう','おめでとう','だいすき','ついたよ','かえるね','むかえにきて','なにしてる','おなかすいた'],STM='【スタンプ】',KUMI=['きほん','おしゃべり','ゲーム','毎日'];
 const stE=n=>{const e=el('img','st');e.src='st-'+(n+1)+'.svg';e.alt='スタンプ：'+ST[n];e.width=150;e.height=125;return e};
-const honbun=t=>{const n=t.startsWith(STM)?ST.indexOf(t.slice(STM.length)):-1;return n<0?el('div','b',t):stE(n)};
+// 文の中の http(s) の住所を、押せるリンクにする。すぐ後ろに続く日本語や、終わりの記号は入れない
+const rinku=t=>{const r=[];let i=0;for(const x of t.matchAll(/https?:\/\/[\w\-.~:/?#[\]@!$&'()*+,;=%]+/gi)){let u=x[0];
+  for(;;){const v=u.replace(/[.,!?;:'\]]+$/,''),w=v.endsWith(')')&&v.split(')').length>v.split('(').length?v.slice(0,-1):v;if(w===u)break;u=w}
+  let h;try{h=new URL(u)}catch{continue}
+  const a=el('a','',u);a.href=h.href;a.rel='noopener noreferrer';
+  // この連絡板への招待は、別の画面を出さずにここで開く
+  if(u.startsWith(MOTO)&&/#i=[0-9a-f]{32}$/.test(u))a.onclick=e=>{e.preventDefault();location.hash=h.hash};else a.target='_blank';
+  r.push(t.slice(i,x.index),a);i=x.index+u.length}
+ r.push(t.slice(i));return r};
+const honbun=t=>{const n=t.startsWith(STM)?ST.indexOf(t.slice(STM.length)):-1;if(n>=0)return stE(n);const b=el('div','b');b.append(...rinku(t));return b};
 // 写真は、画面に見えたときに1枚ずつ取りに行き、開いている間だけ覚えておく
 const PIC=new Map();
 const toru=async(e,id,t)=>{if(!PIC.has(id)){const r=await q({op:'pic',tok:t,id},30000);if(r.s!==200){e.classList.add('dame');e.textContent='写真を開けませんでした。押すと、もういちど開きます';return}PIC.set(id,'data:image/jpeg;base64,'+r.d);if(PIC.size>40)PIC.delete(PIC.keys().next().value)}
