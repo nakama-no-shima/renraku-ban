@@ -19,8 +19,8 @@ const miseru=i=>{for(const x of['annai','hairu','ban','bango','uchi','heyas'])$(
 const KAN=(()=>{try{return!!localStorage.getItem('renraku.kan')}catch{return false}})();
 const annai=(d,b,f,l)=>{$('annai-dai').textContent=d;$('annai-bun').textContent=b;$('annai-b').hidden=!f;$('annai-b').textContent=l||'もういちど';$('annai-b').onclick=f||null;$('annai-k').hidden=!KAN;miseru('annai')};
 const ji=h=>h===24?'夜12時':h<4?'夜中'+h+'時':h<12?'朝'+h+'時':h===12?'昼12時':h<18?'昼'+(h-12)+'時':'夜'+(h-12)+'時';
-// 使える時間は部屋ごとにちがう。前の預かり所は時間を返さないので、そのときは6時から21時
-const yoru=r=>['今はお休みの時間です',(r.na?'「'+r.na+'」を':'')+'使えるのは、'+ji(r.a??6)+'から'+ji(r.o??21)+'までです。'],TSU='つながりませんでした。ネットを確かめて、もういちど ためしてね。';
+// 使える時間は部屋ごとにちがう。前の預かり所は時間を返さないので、そのときは6時から22時
+const yoru=r=>['今はお休みの時間です',(r.na?'「'+r.na+'」を':'')+'使えるのは、'+ji(r.a??6)+'から'+ji(r.o??22)+'までです。'],TSU='つながりませんでした。ネットを確かめて、もういちど ためしてね。';
 const APURI=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const shoutai=()=>(location.hash.match(/^#i=([0-9a-f]{32})$/)||[])[1];
 
@@ -238,20 +238,21 @@ const mita=()=>{SW.then(r=>r?.active?.postMessage('mita'))};
 const oshMiru=on=>{$('osh').textContent='お知らせ：'+(on?'入':'切');$('osh').setAttribute('aria-pressed',on)};
 $('uchi-i').open=navigator.standalone===false;
 $('osh').hidden=!TODOKU;oshMiru(false);
-// お知らせの入・切は、入っている部屋ぜんぶに効く
+// お知らせの入・切は、入っている部屋ぜんぶに効く。renraku.kosh は「管理のお知らせをこの端末で受けている」、renraku.osh の 0 は「メッセージのお知らせは切」の印。届け先は端末に1つなので、管理のほうで使っている間は消さない
+const shi=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const oshOkuru=async e=>(await Promise.all(hs.map(h=>q({op:'push',tok:h.tok,e})))).every(r=>r.s===200||r.s===401);
-const oshHajime=async()=>{const s=await todoke();if(!s||!tok)return;oshMiru(await oshOkuru(s.endpoint))};
+const oshHajime=async()=>{const s=await todoke();if(!s||!tok||shi('renraku.osh')==='0')return;oshMiru(await oshOkuru(s.endpoint))};
 $('osh').onclick=async()=>{const b=$('osh');if(b.disabled)return;b.disabled=true;
  try{
   // 許可のお願いは、押したすぐあとでないと出せない
   const ok=Notification.permission==='granted'||await Notification.requestPermission()==='granted';
   if(!ok)return alert('お知らせが許可されていません。学校のiPadでは、止められていることがあります。');
   const s=await todoke();
-  if(s&&b.getAttribute('aria-pressed')==='true'){if(!await oshOkuru(null))return alert(TSU);await s.unsubscribe();return oshMiru(false)}
+  if(s&&b.getAttribute('aria-pressed')==='true'){if(!await oshOkuru(null))return alert(TSU);if(shi('renraku.kosh'))shi('renraku.osh','0');else await s.unsubscribe();return oshMiru(false)}
   const k=await q({op:'kagi',tok});if(k.s!==200)return alert(TSU);
   const n=s||await (await SW).pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.pub.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
-  if(!await oshOkuru(n.endpoint)){await n.unsubscribe();return alert(TSU)}
-  oshMiru(true);
+  if(!await oshOkuru(n.endpoint)){if(!shi('renraku.kosh'))await n.unsubscribe();return alert(TSU)}
+  shi('renraku.osh',null);oshMiru(true);
  }catch{alert('この端末では、お知らせを使えませんでした。')}finally{b.disabled=false}};
 $('home').onclick=async()=>{const r=await q({op:'utsuru',tok});if(r.s!==200)return alert(TSU);$('uchi-h').textContent=r.h.slice(0,4)+' '+r.h.slice(4);tanMiru();$('uchi-l').onclick=()=>kopi($('uchi-l'),MOTO,'連絡板のリンクをコピー');
  $('uchi-c').onclick=()=>kopi($('uchi-c'),r.h,'番号をコピー');
