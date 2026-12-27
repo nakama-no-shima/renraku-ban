@@ -30,3 +30,15 @@ function qrKaku(c,s){
  const m=qrMasu(s),K=8,F=4;c.width=c.height=(m.length+F*2)*K;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
  m.forEach((r,i)=>r.forEach((v,j)=>{if(v)x.fillRect((j+F)*K,(i+F)*K,K,K)}));
 }
+
+// QRコードの窓。絵は画像として出すので、長押しでもコピーや保存ができる
+function qrDasu(na,l){
+ const $=i=>document.getElementById(i),c=document.createElement('canvas');qrKaku(c,l);const s=c.toDataURL('image/png'),iu=t=>{$('qr-e').textContent=t};
+ const b=new Blob([Uint8Array.from(atob(s.split(',')[1]),x=>x.charCodeAt(0))],{type:'image/png'}),f=new File([b],'renraku-qr.png',{type:'image/png'});
+ $('qr-h').textContent='「'+na+'」に招待する';$('qr-c').src=s;iu('');$('qr-t').onclick=()=>$('qr-d').close();
+ $('qr-k').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);iu('コピーしました。送りたい所で、はりつけてね。')}catch{iu('コピーできませんでした。QRコードを長押しするか、「送る・保存」を押してね。')}};
+ const hozon=()=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);iu('保存しました。「ダウンロード」の中にあります。')};
+ // スマホやタブレットは、送る先や保存を選ぶ画面を出す。パソコンは、そのまま保存する
+ $('qr-o').onclick=()=>{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')hozon()});else hozon()};
+ $('qr-d').showModal();
+}

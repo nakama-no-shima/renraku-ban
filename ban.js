@@ -29,6 +29,9 @@ let me='',tok=hs[0]?.tok,sasoi='',rev=0,yasumi=false,tokei=0,ban=0,isogashi=fals
 
 const kesuHash=()=>history.replaceState(null,'',location.pathname+location.search);
 // 部屋を替えるときは書きかけを消す。別の部屋に送ってしまわないように
+// メッセージの中の招待リンクを押したときの部屋。もう入っている部屋だと画面が変わらないので、言葉で知らせる
+let osiTok='';
+const mouIru=(h,o)=>{if(o&&o===h.tok)setTimeout(()=>alert('この部屋の招待リンクです。\n\nあなたは、もう入っています。まだ入っていない友達が押すと、部屋に入る画面が出ます。'),50)};
 const erabu=h=>{hs=[h,...hs.filter(x=>x!==h)];if(tok!==h.tok){$('t').value='';$('t').oninput();$('kaku-e').textContent=''}tok=h.tok;nokosu()};
 const hazusu=t=>{hs=hs.filter(h=>h.tok!==t);tok=hs[0]?.tok;$('t').value='';$('t').oninput();nokosu()};
 const haitta=(t,i)=>{erabu({tok:t,i,mita:0});kesuHash();oshHajime();annai('連絡板','開いています…');return hajime()};
@@ -39,12 +42,12 @@ async function hokaMiru(){
  const s=n.reduce((a,b)=>a+b,0);$('hoka').textContent=s;$('hoka').hidden=!s;$('hoka').setAttribute('aria-label','ほかの部屋に新着'+s+'件');
 }
 async function hajime(){
- clearTimeout(tokei);const kai=++ban;rev=0;yasumi=false;let i=shoutai();
+ clearTimeout(tokei);const kai=++ban;rev=0;yasumi=false;let i=shoutai();const osi=osiTok;osiTok='';
  // 住所が2つあると記録が分かれるので、はじめて入る人は、いつもの住所に移す
  if(i&&!hs.length&&!APURI&&new URL(MOTO).origin!==location.origin)return location.replace(MOTO+'#i='+i);
  if(i&&hs.length){
   const k=hs.find(h=>h.i===i);
-  if(k){erabu(k);kesuHash();i=''}
+  if(k){mouIru(k,osi);erabu(k);kesuHash();i=''}
   else{
    annai('連絡板','開いています…');
    for(const h of hs.filter(h=>!h.name)){const r=await q({op:'read',tok:h.tok,rev:0});if(r.name)h.name=r.name}
@@ -55,7 +58,7 @@ async function hajime(){
     const x=await q({op:'read',tok:h.tok,rev:0});if(kai!==ban)return;
     if(x.s===401){hs=hs.filter(y=>y!==h);tok=hs[0]?.tok;nokosu()}else{onaji=h;break}
    }
-   if(onaji){onaji.i=i;erabu(onaji);kesuHash();i=''}
+   if(onaji){mouIru(onaji,osi);onaji.i=i;erabu(onaji);kesuHash();i=''}
    else if(r.s===404){kesuHash();return annai('このリンクは使えません','新しい招待リンクを、部屋の人にもらってね。',hajime,'もどる')}
   }
  }
@@ -97,7 +100,7 @@ const rinku=t=>{const r=[];let i=0;for(const x of t.matchAll(/https?:\/\/[\w\-.~
   let h;try{h=new URL(u)}catch{continue}
   const a=el('a','',u);a.href=h.href;a.rel='noopener noreferrer';
   // この連絡板への招待は、別の画面を出さずにここで開く
-  if(u.startsWith(MOTO)&&/#i=[0-9a-f]{32}$/.test(u))a.onclick=e=>{e.preventDefault();location.hash=h.hash};else a.target='_blank';
+  if(u.startsWith(MOTO)&&/#i=[0-9a-f]{32}$/.test(u))a.onclick=e=>{e.preventDefault();osiTok=tok;location.hash=h.hash};else a.target='_blank';
   r.push(t.slice(i,x.index),a);i=x.index+u.length}
  r.push(t.slice(i));return r};
 const honbun=t=>{const n=t.startsWith(STM)?ST.indexOf(t.slice(STM.length)):-1;if(n>=0)return stE(n);const b=el('div','b');b.append(...rinku(t));return b};
@@ -275,8 +278,7 @@ $('namae').onclick=async()=>{const n=await kiku('新しいニックネーム（1
 // コピーが止められている画面では、文字をえらんでコピーする
 async function kopi(b,t,moto){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const i=el('textarea');i.value=t;i.readOnly=true;(b.closest('dialog')||document.body).append(i);i.select();try{ok=document.execCommand('copy')}catch{ok=false}i.remove()}
  b.textContent=ok?'コピーしました':'コピーできませんでした。長押しでコピーしてね';setTimeout(()=>{b.textContent=moto},2500)}
-const sasouE=(i,p,r={})=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、'+(r.saku?'部屋を作った「'+r.saku+'」か、':'')+'管理人'+(r.kan?'「'+r.kan+'」':'')+'に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-q').onclick=()=>{$('qr-h').textContent='「'+(hs[0]?.name||'部屋')+'」に招待する';qrKaku($('qr-c'),l);$('qr-d').showModal()};$('sasou-d').showModal()};
-$('qr-t').onclick=()=>$('qr-d').close();
+const sasouE=(i,p,r={})=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、'+(r.saku?'部屋を作った「'+r.saku+'」か、':'')+'管理人'+(r.kan?'「'+r.kan+'」':'')+'に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-q').onclick=()=>qrDasu(hs[0]?.name||'部屋',l);$('sasou-d').showModal()};
 // iPhoneやiPadは、ブラウザとホーム画面のアイコンで記録が別になる。QRコードはブラウザで開くので、アイコンで使う人にはリンクをコピーしてもらう
 $('hairu-c').onclick=()=>kopi($('hairu-c'),MOTO+'#i='+sasoi,'招待リンクをコピー');
 $('sasou-t').onclick=()=>$('sasou-d').close();
