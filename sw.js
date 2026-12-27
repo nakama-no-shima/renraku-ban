@@ -8,7 +8,7 @@ addEventListener('install',()=>skipWaiting());
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('push',e=>e.waitUntil((async()=>{
  // 中身があるのは、管理人あての「新しい部屋」のお知らせだけ。メッセージの数には入れない
- if(e.data){const d=e.data.json();return registration.showNotification('新しい部屋ができました',{body:`「${d.n}」（作った人：${d.f}）`,data:'kanri',icon:'icon-192.png?v=2'})}
+ if(e.data){const d=e.data.json();return registration.showNotification(d.tm?'試しのお知らせ':'新しい部屋ができました',{body:d.tm?'届きました。新しい部屋ができると、このように届きます。':`「${d.n}」（作った人：${d.f}）`,data:'kanri',icon:'icon-192.png?v=2'})}
  const mieru=(await mado()).some(w=>w.visibilityState==='visible'),n=mieru?0:await yomu()+1;await kaku(n);
  await registration.showNotification('連絡板',{body:n>1?`新しいメッセージが${n}件あります`:'新しいメッセージがあります',tag:'renraku',icon:'icon-192.png?v=2'});
  if(mieru)await tojiru()})()));

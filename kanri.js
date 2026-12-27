@@ -47,7 +47,7 @@ function haitta(r){
 $('jibun').onclick=()=>hairu(room);
 $('kaki-b').onclick=()=>$('kaki-h').scrollIntoView({behavior:'smooth',block:'start'});
 $('toji').onclick=()=>{wasureru();location.reload()};
-function heyas({rooms:rs,kodomo,osh}){$('kosh').parentNode.hidden=$('kosh-e').hidden=!osh;$('kodomo').parentNode.hidden=kodomo===undefined;$('kodomo').checked=!!kodomo;if(!rs.length)$('tsukuru').open=true;$('heyas').replaceChildren(...rs.map(r=>{const li=el('li'),d=el('div','',r.name+'（'+r.nin+'人）');if(r.kom)d.append(el('div','kom','こまった '+r.kom+'件'));if(r.tsukuri)d.append(el('div','usui-ji','作った人：'+r.tsukuri));if(r.kie)d.append(el('div','kom','作った人が消した部屋（'+hiji(r.kie)+' に全部消えます）'));const g=el('div','futatsu');li.append(d,g);g.append(botan('入る','',()=>hairu(r.id)),botan('メッセージ・設定','usui',async()=>{await hiraku(r.id);if(room===r.id)$('heya').scrollIntoView({behavior:'smooth',block:'start'})}));return li}))}
+function heyas({rooms:rs,kodomo,osh}){$('kosh').parentNode.hidden=$('kosh-e').hidden=$('kosh-k').hidden=!osh;if(osh)koshMiru(osh);$('kodomo').parentNode.hidden=kodomo===undefined;$('kodomo').checked=!!kodomo;if(!rs.length)$('tsukuru').open=true;$('heyas').replaceChildren(...rs.map(r=>{const li=el('li'),d=el('div','',r.name+'（'+r.nin+'人）');if(r.kom)d.append(el('div','kom','こまった '+r.kom+'件'));if(r.tsukuri)d.append(el('div','usui-ji','作った人：'+r.tsukuri));if(r.kie)d.append(el('div','kom','作った人が消した部屋（'+hiji(r.kie)+' に全部消えます）'));const g=el('div','futatsu');li.append(d,g);g.append(botan('入る','',()=>hairu(r.id)),botan('メッセージ・設定','usui',async()=>{await hiraku(r.id);if(room===r.id)$('heya').scrollIntoView({behavior:'smooth',block:'start'})}));return li}))}
 const ichiran=async()=>{const r=await q('k.rooms');if(r.s===200)heyas(r)};
 $('kodomo').onchange=async()=>{const on=$('kodomo').checked;$('kodomo').disabled=true;const r=await q('k.kodomo',{on});$('kodomo').disabled=false;if(r.s!==200)$('kodomo').checked=!on};
 // 新しい部屋のお知らせ。届け先は端末に1つで、連絡板のお知らせと同じものを使う（印の意味は ban.js）
@@ -55,10 +55,15 @@ const TODOKU='serviceWorker'in navigator&&'PushManager'in window&&'Notification'
 const SW=TODOKU?navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 const shi=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const koshOkuru=s=>{const{endpoint:e,keys:{p256dh:p,auth:a}}=s.toJSON();return q('k.osh',{on:true,e,p,a})};
+const kekka=r=>r>=200&&r<300?'送れました':'送れませんでした（'+r+'）';
+const koshMiru=o=>{$('kosh-k').textContent='お知らせを受ける端末：'+o.dai+'台'+(o.at?'。最後に部屋ができたのは '+hiji(o.at)+'：'+(o.r.length?o.r.map(kekka).join('、'):'受ける端末が無かったので、送っていません'):'')};
+$('kosh-t').onclick=async()=>{const b=$('kosh-t'),iu=t=>{$('kosh-e').textContent=t};b.disabled=true;iu('送っています…');
+ try{const s=await(await SW)?.pushManager.getSubscription(),r=s?await q('k.tameshi',{e:s.endpoint},20000):{s:404};
+  iu(r.s===404?'この端末は登録されていません。上の印を一度外して、もう一度付けてください。':r.s!==200?'送れませんでした。もういちど試してください。':r.r>=200&&r.r<300?'送りました。1分待っても出ないときは、端末の「設定」→「通知」→「連絡板」を見てください。':'送れませんでした（'+r.r+'）。この画面の写真をとってください。')}catch{iu('この端末では、お知らせを使えませんでした。')}finally{b.disabled=false}};
 async function koshHajime(){
  if(!TODOKU){$('kosh').disabled=true;$('kosh-e').textContent=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'iPhoneやiPadでは、ホーム画面の「連絡板」のアイコンから管理の画面を開くと使えます。':'このブラウザでは使えません。';return}
  const s=shi('renraku.kosh')&&await(await SW)?.pushManager.getSubscription();if(!s){shi('renraku.kosh',null);return}
- $('kosh').checked=(await koshOkuru(s)).s===200}
+ $('kosh').checked=(await koshOkuru(s)).s===200;$('kosh-t').hidden=!$('kosh').checked}
 $('kosh').onchange=async()=>{const c=$('kosh'),on=c.checked,e=$('kosh-e'),iu=t=>{e.textContent=t};c.disabled=true;c.checked=!on;iu('');
  try{
   // 許可のお願いは、押したすぐあとでないと出せない
@@ -69,7 +74,7 @@ $('kosh').onchange=async()=>{const c=$('kosh'),on=c.checked,e=$('kosh-e'),iu=t=>
   const s=mae||await w.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.pub.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}),r=await koshOkuru(s);
   if(r.s!==200){if(!mae)await s.unsubscribe();return iu(r.s===410?'お知らせを受けられるのは10台までです。':'入れられませんでした。もういちど試してください。')}
   shi('renraku.kosh','1');if(!mae)shi('renraku.osh','0');c.checked=true;iu('入れました。友達や子どもが部屋を作ると、この端末に届きます。')
- }catch{iu('この端末では、お知らせを使えませんでした。')}finally{c.disabled=false}};
+ }catch{iu('この端末では、お知らせを使えませんでした。')}finally{c.disabled=false;$('kosh-t').hidden=!c.checked;const r=await q('k.rooms');if(r.osh)koshMiru(r.osh)}};
 let ireta;
 const aiMiru=()=>{$('ai').hidden=mieru.ai===undefined;$('ai').textContent='合言葉：'+(mieru.ai||'まだ分かりません。次にだれかが合言葉で入ると、ここに出ます。すぐ見たいときは「合言葉を変える」で決め直してください。')};
 const bgMiru=(n,h)=>{$('bg-n').textContent=n+' の入り直しの番号';$('bg-h').textContent=h.slice(0,4)+' '+h.slice(4);$('bg-c').onclick=()=>kopi($('bg-c'),h,'番号をコピー');$('bg-d').showModal()};
