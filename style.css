@@ -133,3 +133,7 @@ select{font:inherit;display:block;width:100%;min-height:44px;padding:8px 12px;bo
 #heya>.gyo{gap:12px}#heya>.gyo+.gyo,#tsukuri+.gyo{margin:14px 0 22px}#heya>.gyo button{margin:0}
 .ai-k{margin:-14px 0 34px;font-size:.85rem;color:var(--usu)}
 .kiku h2{margin-top:0}.kiku input{margin:0}
+
+/* 招待用のQRコード */
+#qr-d{width:min(92vw,420px)}#qr-d p{margin:10px 0}#qr-h{overflow-wrap:anywhere}#qr-c{display:block;width:100%;max-width:min(300px,38dvh);margin:0 auto;border:2px solid var(--sen);border-radius:12px;image-rendering:pixelated}
+#hairu-i{margin:16px 0}#hairu-i .tejun{margin:4px 0}#hairu-i .tejun li{margin:4px 0}#sasou-q{width:100%;margin-top:10px}

@@ -64,7 +64,7 @@ async function hajime(){
  if(!i)return bangoE();
  annai('連絡板','開いています…');
  const r=await q({op:'info',i});if(kai!==ban)return;
- if(r.s===200){$('heya-na').textContent=r.name;miseru('hairu')}
+ if(r.s===200){$('heya-na').textContent=r.name;$('hairu-i').hidden=!IOS||APURI;miseru('hairu')}
  else if(r.s===423)hs.length?annai(...yoru(r),()=>{kesuHash();hajime()},'もどる'):annai(...yoru(r),hajime);
  else if(r.s===404)annai('このリンクは使えません','新しい招待リンクを、部屋の人にもらってね。',()=>{kesuHash();hajime()},'番号やほかのリンクで入る');
  else annai('連絡板',TSU,hajime);
@@ -266,7 +266,10 @@ $('namae').onclick=async()=>{const n=await kiku('新しいニックネーム（1
 // コピーが止められている画面では、文字をえらんでコピーする
 async function kopi(b,t,moto){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const i=el('textarea');i.value=t;i.readOnly=true;(b.closest('dialog')||document.body).append(i);i.select();try{ok=document.execCommand('copy')}catch{ok=false}i.remove()}
  b.textContent=ok?'コピーしました':'コピーできませんでした。長押しでコピーしてね';setTimeout(()=>{b.textContent=moto},2500)}
-const sasouE=(i,p,r={})=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、'+(r.saku?'部屋を作った「'+r.saku+'」か、':'')+'管理人'+(r.kan?'「'+r.kan+'」':'')+'に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-d').showModal()};
+const sasouE=(i,p,r={})=>{const l=MOTO+'#i='+i;$('sasou-l').value=l;$('sasou-p').textContent=p?'：「'+p+'」':'（忘れたときは、'+(r.saku?'部屋を作った「'+r.saku+'」か、':'')+'管理人'+(r.kan?'「'+r.kan+'」':'')+'に聞いてね）';$('sasou-c').onclick=()=>kopi($('sasou-c'),l,'リンクをコピー');$('sasou-q').onclick=()=>{$('qr-h').textContent='「'+(hs[0]?.name||'部屋')+'」に招待する';qrKaku($('qr-c'),l);$('qr-d').showModal()};$('sasou-d').showModal()};
+$('qr-t').onclick=()=>$('qr-d').close();
+// iPhoneやiPadは、ブラウザとホーム画面のアイコンで記録が別になる。QRコードはブラウザで開くので、アイコンで使う人にはリンクをコピーしてもらう
+$('hairu-c').onclick=()=>kopi($('hairu-c'),MOTO+'#i='+sasoi,'招待リンクをコピー');
 $('sasou-t').onclick=()=>$('sasou-d').close();
 $('sasou').onclick=async()=>{const t=tok,r=await q({op:'sasou',tok:t});if(t!==tok)return;if(r.s===200)return sasouE(r.i,r.p,r);if(r.s===401||r.s===423)return mawaru(++ban);alert(TSU)};
 $('tsuku-f').onsubmit=async e=>{e.preventDefault();if(isogashi)return;isogashi=true;const b=$('tsuku-f').querySelector('button'),p=$('tsuku-p').value;b.disabled=true;$('tsuku-e').textContent='';

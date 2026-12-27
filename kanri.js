@@ -106,6 +106,8 @@ $('jikan-b').onclick=async()=>{const z=$('zutto').checked,a=z?0:+$('ake').value,
  e.textContent=r.s===200?'決めました。'+(a===0&&o===24?'1日中':ji(a)+'から'+ji(o)+'まで')+'使えます。':'決められませんでした。'};
 $('komdake').onchange=kakikomi;
 $('make').onsubmit=async e=>{e.preventDefault();const b=$('make').querySelector('button');b.disabled=true;const r=await q('k.make',{name:$('mname').value,pass:$('mpass').value});b.disabled=false;if(r.s===200){$('make').reset();$('tsukuru').open=false;await ichiran();await hiraku(r.room)}};
+$('qr').onclick=()=>{$('qr-h').textContent='「'+mieru.name+'」に招待する';qrKaku($('qr-c'),$('link').value);$('qr-d').showModal()};
+$('qr-t').onclick=()=>$('qr-d').close();
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='コピーしました'}catch{$('link').focus();$('link').select();let ok=false;try{ok=document.execCommand('copy')}catch{}$('copy').textContent=ok?'コピーしました':'色の付いたリンクをコピーしてね'}setTimeout(()=>{$('copy').textContent='リンクをコピー'},2500)};
 // コピーが止められている画面では、文字をえらんでコピーする
 async function kopi(b,t,moto){let ok=true;try{await navigator.clipboard.writeText(t)}catch{const i=el('textarea');i.value=t;i.readOnly=true;(b.closest('dialog')||document.body).append(i);i.select();try{ok=document.execCommand('copy')}catch{ok=false}i.remove()}
