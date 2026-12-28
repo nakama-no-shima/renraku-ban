@@ -31,14 +31,21 @@ function qrKaku(c,s){
  m.forEach((r,i)=>r.forEach((v,j)=>{if(v)x.fillRect((j+F)*K,(i+F)*K,K,K)}));
 }
 
-// QRコードの窓。絵は画像として出すので、長押しでもコピーや保存ができる
+// 保存する画像：QRコードの上に、どの部屋の招待かを書く
+function qrE(q,na){
+ const c=document.createElement('canvas'),W=c.width=q.width+48,x=c.getContext('2d');c.height=q.height+130;x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.drawImage(q,24,64);
+ x.fillStyle='#333';x.textAlign='center';x.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';x.fillText('「'+na+'」への招待',W/2,48,W-32);
+ x.font='18px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';x.fillText('連絡板　合言葉は、招待した人に聞いてね',W/2,q.height+92,W-32);return c;
+}
+// QRコードの窓。絵は画像として出すので、長押しでもコピーできる
 function qrDasu(na,l){
- const $=i=>document.getElementById(i),c=document.createElement('canvas');qrKaku(c,l);const s=c.toDataURL('image/png'),iu=t=>{$('qr-e').textContent=t};
- const b=new Blob([Uint8Array.from(atob(s.split(',')[1]),x=>x.charCodeAt(0))],{type:'image/png'}),f=new File([b],'renraku-qr.png',{type:'image/png'});
- $('qr-h').textContent='「'+na+'」に招待する';$('qr-c').src=s;iu('');$('qr-t').onclick=()=>$('qr-d').close();
- $('qr-k').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);iu('コピーしました。送りたい所で、はりつけてね。')}catch{iu('コピーできませんでした。QRコードを長押しするか、「送る・保存」を押してね。')}};
- const hozon=()=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);iu('保存しました。「ダウンロード」の中にあります。')};
- // スマホやタブレットは、送る先や保存を選ぶ画面を出す。パソコンは、そのまま保存する
- $('qr-o').onclick=()=>{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')hozon()});else hozon()};
+ const $=i=>document.getElementById(i),c=document.createElement('canvas'),iu=t=>{$('qr-e').textContent=t},t=$('qr-l'),IOS=navigator.standalone!==undefined&&!!navigator.canShare;
+ qrKaku(c,l);$('qr-h').textContent='「'+na+'」に招待する';$('qr-c').src=c.toDataURL('image/png');iu('');t.hidden=true;$('qr-o').hidden=!navigator.share;$('qr-t').onclick=()=>$('qr-d').close();
+ $('qr-k').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(l)}catch{t.hidden=false;t.value=l;t.focus();t.select();try{ok=document.execCommand('copy')}catch{ok=false}t.hidden=ok}iu(ok?'リンクをコピーしました。':'上の文字を長押しして、コピーしてね。')};
+ $('qr-o').onclick=async()=>{iu('');try{await navigator.share({text:'「'+na+'」の招待リンクです。合言葉は別に伝えるね。\n'+l})}catch(e){if(e.name!=='AbortError')iu('送る画面を開けませんでした。コピーを使ってね。')}};
+ // iPhoneやiPadは、共有の画面の「画像を保存」から写真アプリに入れる。ほかの端末は、そのまま保存する
+ $('qr-s').onclick=()=>qrE(c,na).toBlob(b=>{if(!b)return iu('保存できませんでした。もういちど押してね。');
+  const f=new File([b],'renraku-shoutai.png',{type:'image/png'}),g=()=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);iu('保存しました。「ダウンロード」の中にあります。')};
+  if(IOS&&navigator.canShare({files:[f]})){iu('次の画面で「画像を保存」を押すと、「写真」アプリに入ります。');navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')g()})}else g()},'image/png');
  $('qr-d').showModal();
 }
